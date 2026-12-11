@@ -18,6 +18,7 @@ import {
 import { ProjectEntry } from '../../types/portfolio';
 import { PortalArchway } from '../Illustrations/OrnamentalSvg';
 import { TechIcon } from '../Illustrations/TechIcons';
+import { ProjectEnvironmentStage } from '../ProjectEnvironments/ProjectEnvironmentStage';
 import './ProjectShowcase.css';
 
 interface ProjectShowcaseProps {
@@ -271,6 +272,13 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 )}
               </div>
             </div>
+
+            {/* Project-Specific Living Animated Environment */}
+            <ProjectEnvironmentStage
+              projectId={project.id}
+              projectName={project.name}
+              reducedMotion={reducedMotion}
+            />
 
             <AnimatedEngravedDivider width="100%" reducedMotion={reducedMotion} />
 

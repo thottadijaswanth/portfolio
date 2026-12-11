@@ -104,6 +104,18 @@
     radial-gradient(ellipse 28% 24% at 86% 76%, rgba(229, 175, 86, 0.08), transparent 70%);
 }
 
+.archive-atmosphere--unwritten .archive-candlelight {
+  opacity: 0.52;
+}
+
+.archive-atmosphere--unwritten .archive-ray {
+  opacity: 0.42;
+}
+
+.archive-atmosphere--unwritten .archive-candle {
+  opacity: 0.48;
+}
+
 .archive-atmosphere.is-reduced .archive-ray {
   animation: none;
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
@@ -13,7 +13,12 @@ import {
 } from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { ARCHIVE_EASE, INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
-import { AnimatedEngravedDivider, KineticHeading } from '../../motion/MotionPrimitives';
+import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
+import {
+  AnimatedEngravedDivider,
+  AnimatedFiligreeCorner,
+  KineticHeading,
+} from '../../motion/MotionPrimitives';
 import {
   AstrolabeSeal,
   GitHubGlyph,
@@ -35,6 +40,33 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
   reducedMotion = false,
 }) => {
   const [copied, setCopied] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !rootRef.current) return;
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      // Unfolding final book spread leaves
+      gsap.fromTo(
+        '.closing-folio-wing--left',
+        { rotateY: 28, opacity: 0, transformOrigin: 'right center' },
+        { rotateY: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
+      );
+      gsap.fromTo(
+        '.closing-folio-wing--right',
+        { rotateY: -28, opacity: 0, transformOrigin: 'left center' },
+        { rotateY: 0, opacity: 1, duration: 0.85, ease: 'power3.out' },
+      );
+      gsap.fromTo(
+        '.seal-medallion',
+        { opacity: 0, scale: 0.86, y: 12 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.45, stagger: 0.08, delay: 0.25, ease: 'power2.out' },
+      );
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   const handleCopyEmail = async () => {
     try {
@@ -48,6 +80,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
 
   return (
     <motion.div
+      ref={rootRef}
       className="unwritten-chapter"
       variants={reducedMotion ? undefined : STAGGER_CONTAINER}
       initial={reducedMotion ? false : 'hidden'}
@@ -64,7 +97,29 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
         <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
 
-      <motion.div className="unwritten-closing-plate" variants={INK_REVEAL_ITEM}>
+      {/* Final Unfolding Open Tome Plate */}
+      <div className="unwritten-closing-plate">
+        <AnimatedFiligreeCorner
+          position="top-left"
+          className="unwritten-corner unwritten-corner--tl"
+          reducedMotion={reducedMotion}
+        />
+        <AnimatedFiligreeCorner
+          position="top-right"
+          className="unwritten-corner unwritten-corner--tr"
+          reducedMotion={reducedMotion}
+        />
+        <AnimatedFiligreeCorner
+          position="bottom-left"
+          className="unwritten-corner unwritten-corner--bl"
+          reducedMotion={reducedMotion}
+        />
+        <AnimatedFiligreeCorner
+          position="bottom-right"
+          className="unwritten-corner unwritten-corner--br"
+          reducedMotion={reducedMotion}
+        />
+
         <div className="unwritten-seal-cluster">
           <AstrolabeSeal className={`unwritten-astrolabe ${reducedMotion ? '' : 'is-spinning'}`} />
           <motion.div
@@ -87,11 +142,14 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
           reducedMotion={reducedMotion}
           delay={0.25}
         />
-      </motion.div>
+      </div>
 
-      {/* Primary Contact & Resume Actions */}
-      <motion.div className="contact-ledger" variants={INK_REVEAL_ITEM}>
-        <section aria-labelledby="direct-dispatch-heading" className="contact-card">
+      {/* Unfolding Two-Wing Closing Spread: Manuscript Dispatch + Engraved Social Seals */}
+      <div className="contact-ledger closing-folio-perspective">
+        <section
+          aria-labelledby="direct-dispatch-heading"
+          className="contact-card closing-folio-wing closing-folio-wing--left"
+        >
           <h2 id="direct-dispatch-heading" className="contact-card__title manuscript-heading">
             Direct Dispatch
           </h2>
@@ -147,25 +205,30 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
           </div>
         </section>
 
-        <section aria-labelledby="guilds-links-heading" className="contact-card">
+        <section
+          aria-labelledby="guilds-links-heading"
+          className="contact-card closing-folio-wing closing-folio-wing--right"
+        >
           <h2 id="guilds-links-heading" className="contact-card__title manuscript-heading">
-            Chronicles &amp; Profiles
+            Engraved Seals &amp; Chronicles
           </h2>
 
-          <ul className="profile-links-grid">
+          <ul className="seals-grid">
             <li>
               <a
                 href={AUTHOR_PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile manuscript-hover-gold"
+                className="seal-medallion"
               >
-                <GitHubGlyph size={19} />
-                <div>
-                  <strong>GitHub</strong>
-                  <span>thottadijaswanth</span>
-                </div>
-                <ExternalLink size={14} aria-hidden="true" />
+                <span className="seal-medallion__ring" aria-hidden="true" />
+                <span className="seal-medallion__emblem">
+                  <GitHubGlyph size={22} />
+                </span>
+                <strong className="seal-medallion__name">GitHub</strong>
+                <span className="seal-medallion__handle">
+                  thottadijaswanth <ExternalLink size={11} aria-hidden="true" />
+                </span>
               </a>
             </li>
 
@@ -174,14 +237,16 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile manuscript-hover-gold"
+                className="seal-medallion"
               >
-                <LinkedInGlyph size={19} />
-                <div>
-                  <strong>LinkedIn</strong>
-                  <span>jaswanth-thottadi</span>
-                </div>
-                <ExternalLink size={14} aria-hidden="true" />
+                <span className="seal-medallion__ring" aria-hidden="true" />
+                <span className="seal-medallion__emblem">
+                  <LinkedInGlyph size={22} />
+                </span>
+                <strong className="seal-medallion__name">LinkedIn</strong>
+                <span className="seal-medallion__handle">
+                  jaswanth-thottadi <ExternalLink size={11} aria-hidden="true" />
+                </span>
               </a>
             </li>
 
@@ -190,14 +255,16 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile manuscript-hover-gold"
+                className="seal-medallion"
               >
-                <Code2 size={19} aria-hidden="true" />
-                <div>
-                  <strong>LeetCode</strong>
-                  <span>vdOziJsqrH</span>
-                </div>
-                <ExternalLink size={14} aria-hidden="true" />
+                <span className="seal-medallion__ring" aria-hidden="true" />
+                <span className="seal-medallion__emblem">
+                  <Code2 size={22} aria-hidden="true" />
+                </span>
+                <strong className="seal-medallion__name">LeetCode</strong>
+                <span className="seal-medallion__handle">
+                  vdOziJsqrH <ExternalLink size={11} aria-hidden="true" />
+                </span>
               </a>
             </li>
 
@@ -206,19 +273,21 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.geeksforgeeks}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile manuscript-hover-gold"
+                className="seal-medallion"
               >
-                <Code2 size={19} aria-hidden="true" />
-                <div>
-                  <strong>GeeksforGeeks</strong>
-                  <span>sleepyshirrr7</span>
-                </div>
-                <ExternalLink size={14} aria-hidden="true" />
+                <span className="seal-medallion__ring" aria-hidden="true" />
+                <span className="seal-medallion__emblem">
+                  <Code2 size={22} aria-hidden="true" />
+                </span>
+                <strong className="seal-medallion__name">GeeksforGeeks</strong>
+                <span className="seal-medallion__handle">
+                  sleepyshirrr7 <ExternalLink size={11} aria-hidden="true" />
+                </span>
               </a>
             </li>
           </ul>
         </section>
-      </motion.div>
+      </div>
 
       <motion.div className="unwritten-return-bar" variants={INK_REVEAL_ITEM}>
         <button

@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ChapterId } from '../../types/portfolio';
 import './ArchiveAtmosphere.css';
+
+const ArchiveSpatialCanvas = lazy(() => import('./ArchiveSpatialCanvas'));
 
 interface ArchiveAtmosphereProps {
   reducedMotion: boolean;
@@ -33,6 +35,20 @@ export const ArchiveAtmosphere: React.FC<ArchiveAtmosphereProps> = ({
   chapterIndex = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [allowSpatial3D, setAllowSpatial3D] = useState(false);
+
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined') {
+      setAllowSpatial3D(false);
+      return;
+    }
+    const update = () => {
+      setAllowSpatial3D(window.innerWidth >= 768);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') return;
@@ -190,9 +206,14 @@ export const ArchiveAtmosphere: React.FC<ArchiveAtmosphereProps> = ({
       <div className={`archive-candlelight ${reducedMotion ? 'is-static' : ''}`} />
       <div className="archive-vignette" />
 
-      {/* LAYER 3 (Foreground): Golden Illuminated Dust Motes */}
+      {/* LAYER 3 (Foreground): Golden Illuminated Dust Motes + Selective 3D Spatial Depth */}
       {!reducedMotion && (
         <div className="archive-layer archive-layer--fg">
+          {allowSpatial3D && (
+            <Suspense fallback={null}>
+              <ArchiveSpatialCanvas activeChapter={activeChapter} />
+            </Suspense>
+          )}
           <div className="archive-dust-layer">
             {GOLDEN_DUST_MOTES.map((mote, index) => (
               <span

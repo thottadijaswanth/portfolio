@@ -89,35 +89,114 @@ export const BookShell: React.FC<BookShellProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isModalOpen, isClosingBook, nextChapter, prevChapter, onSelectChapter]);
 
-  const pageVariants = reducedMotion
-    ? {
+  const getChapterVariants = (chapId: ChapterId) => {
+    if (reducedMotion) {
+      return {
         initial: { opacity: 0 },
         animate: { opacity: 1 },
         exit: { opacity: 0 },
-      }
-    : {
-        initial: (dir: number) => ({
-          opacity: 0,
-          rotateY: dir > 0 ? 18 : -18,
-          x: dir > 0 ? 54 : -54,
-          scale: 0.975,
-          transformOrigin: dir > 0 ? 'left center' : 'right center',
-        }),
-        animate: {
-          opacity: 1,
-          rotateY: 0,
-          x: 0,
-          scale: 1,
-          transformOrigin: 'center center',
-        },
-        exit: (dir: number) => ({
-          opacity: 0,
-          rotateY: dir > 0 ? -18 : 18,
-          x: dir > 0 ? -54 : 54,
-          scale: 0.975,
-          transformOrigin: dir > 0 ? 'left center' : 'right center',
-        }),
       };
+    }
+
+    switch (chapId) {
+      case 'author':
+        return {
+          initial: (dir: number) => ({
+            opacity: 0,
+            y: dir > 0 ? 22 : -22,
+            scale: 0.98,
+            clipPath: 'inset(6% 0% 6% 0%)',
+          }),
+          animate: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            clipPath: 'inset(0% 0% 0% 0%)',
+          },
+          exit: (dir: number) => ({
+            opacity: 0,
+            x: dir > 0 ? -48 : 48,
+            rotateY: dir > 0 ? -14 : 14,
+          }),
+        };
+      case 'spellbook':
+        return {
+          initial: (dir: number) => ({
+            opacity: 0,
+            rotateY: dir > 0 ? 26 : -26,
+            x: dir > 0 ? 64 : -64,
+            scale: 0.97,
+            transformOrigin: dir > 0 ? 'left center' : 'right center',
+          }),
+          animate: {
+            opacity: 1,
+            rotateY: 0,
+            x: 0,
+            scale: 1,
+            transformOrigin: 'center center',
+          },
+          exit: (dir: number) => ({
+            opacity: 0,
+            rotateY: dir > 0 ? -24 : 24,
+            x: dir > 0 ? -60 : 60,
+            transformOrigin: dir > 0 ? 'left center' : 'right center',
+          }),
+        };
+      case 'worlds':
+        return {
+          initial: {
+            opacity: 0,
+            scale: 0.93,
+            y: 18,
+          },
+          animate: {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+          },
+          exit: {
+            opacity: 0,
+            scale: 1.03,
+          },
+        };
+      case 'milestones':
+        return {
+          initial: (dir: number) => ({
+            opacity: 0,
+            x: dir > 0 ? 78 : -78,
+            scale: 0.985,
+          }),
+          animate: {
+            opacity: 1,
+            x: 0,
+            scale: 1,
+          },
+          exit: (dir: number) => ({
+            opacity: 0,
+            x: dir > 0 ? -78 : 78,
+          }),
+        };
+      case 'unwritten':
+        return {
+          initial: {
+            opacity: 0,
+            y: 14,
+            scale: 0.985,
+          },
+          animate: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+          },
+          exit: {
+            opacity: 0,
+            scale: 0.97,
+          },
+        };
+    }
+  };
+
+  const pageVariants = getChapterVariants(activeMeta.id);
 
   return (
     <div className="book-shell-wrapper">

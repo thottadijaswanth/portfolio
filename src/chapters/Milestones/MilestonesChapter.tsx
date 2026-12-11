@@ -8,7 +8,6 @@ import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
 import {
   AnimatedEngravedDivider,
   AnimatedFiligreeCorner,
-  InkReveal,
   KineticHeading,
   ParchmentPlate,
 } from '../../motion/MotionPrimitives';
@@ -26,31 +25,37 @@ const KEY_MILESTONES = [
     date: 'October 2026',
     title: 'Talent AP Mega Hackathon — 2nd Prize (₹1,50,000)',
     detail: 'Secured Second Prize and a ₹1,50,000 cash prize at ANITS, Visakhapatnam.',
+    major: true,
   },
   {
     date: 'Jul–Oct 2026',
     title: 'NPTEL Introduction to IoT — Elite Topper (Top 2%, 94%)',
     detail: '12-week IIT Kharagpur course; consolidated score 94% among 82,864 registered candidates.',
+    major: true,
   },
   {
     date: 'September 2026',
     title: 'Smart India Hackathon (INNOVEX-26) — Top Performer',
     detail: 'Shortlisted in the college-level internal selection round (Team Sanctum · PS SIH26117).',
+    major: true,
   },
   {
     date: 'May–July 2026',
     title: 'IBM ICE & Q2D PEARL Program — AI & ML Internship',
     detail: 'Completed UG Level 1 internship in Artificial Intelligence & Machine Learning.',
+    major: false,
   },
   {
     date: 'Nov 2024 – May 2025',
     title: 'HMI Engineering Services — Industrial Training',
     detail: 'Six-month training on "Secure Deduplication of Encrypted Data in Cloud".',
+    major: false,
   },
   {
     date: '2023 – 2024',
     title: 'Diploma Academic Merit — Three First-Place Honors',
     detail: 'First place in 1st Year, 2nd Year (3rd Semester), and 3rd Year at Government Polytechnic, Anakapalli.',
+    major: false,
   },
 ];
 
@@ -60,6 +65,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
   onSelectSound,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const timelineRef = useRef<HTMLOListElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
   const filteredCertificates = useMemo(() => {
@@ -67,6 +73,75 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
     return CERTIFICATE_RECORDS.filter((c) => c.category === selectedCategory);
   }, [selectedCategory]);
 
+  // Progressive timeline line draw + staggered milestone choreography
+  useEffect(() => {
+    if (reducedMotion || !timelineRef.current) return;
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      const rail = timelineRef.current?.querySelector('.milestones-timeline-rail');
+      const markers = timelineRef.current?.querySelectorAll('.milestones-timeline__marker');
+      const entries = timelineRef.current?.querySelectorAll('.milestones-timeline__item');
+
+      if (rail) {
+        gsap.fromTo(
+          rail,
+          { scaleY: 0, transformOrigin: 'top center' },
+          {
+            scaleY: 1,
+            duration: 1.05,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: timelineRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      if (markers && markers.length > 0) {
+        gsap.fromTo(
+          markers,
+          { scale: 0 },
+          {
+            scale: 1,
+            duration: 0.36,
+            stagger: 0.11,
+            ease: 'back.out(1.7)',
+            scrollTrigger: {
+              trigger: timelineRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      if (entries && entries.length > 0) {
+        gsap.fromTo(
+          entries,
+          { opacity: 0, x: -12 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.48,
+            stagger: 0.11,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: timelineRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+    }, timelineRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
+  // Certificate materialization into parchment frames
   useEffect(() => {
     if (reducedMotion || !gridRef.current) return;
     ensureGsapPlugins();
@@ -76,7 +151,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
       if (cards && cards.length > 0) {
         gsap.fromTo(
           cards,
-          { opacity: 0, y: 16, scale: 0.96 },
+          { opacity: 0, y: 18, scale: 0.96 },
           {
             opacity: 1,
             y: 0,
@@ -119,15 +194,18 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               Chronicle of Recognition
             </h2>
           </div>
-          <ol className="milestones-timeline">
-            {KEY_MILESTONES.map((item, idx) => (
-              <InkReveal key={item.title} delay={idx * 0.055} reducedMotion={reducedMotion}>
-                <li className="milestones-timeline__item">
-                  <span className="milestones-timeline__date">{item.date}</span>
-                  <strong className="milestones-timeline__title">{item.title}</strong>
-                  <p className="milestones-timeline__detail">{item.detail}</p>
-                </li>
-              </InkReveal>
+          <ol ref={timelineRef} className="milestones-timeline">
+            <span className="milestones-timeline-rail" aria-hidden="true" />
+            {KEY_MILESTONES.map((item) => (
+              <li
+                key={item.title}
+                className={`milestones-timeline__item ${item.major ? 'is-major-honor' : ''}`}
+              >
+                <span className="milestones-timeline__marker" aria-hidden="true" />
+                <span className="milestones-timeline__date">{item.date}</span>
+                <strong className="milestones-timeline__title">{item.title}</strong>
+                <p className="milestones-timeline__detail">{item.detail}</p>
+              </li>
             ))}
           </ol>
         </section>
@@ -217,63 +295,52 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: 0.28, ease: ARCHIVE_EASE }}
           >
-            {filteredCertificates.map((cert, idx) => (
-              <motion.div
-                key={cert.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.32,
-                  delay: Math.min(idx * 0.035, 0.35),
-                  ease: ARCHIVE_EASE,
-                }}
-              >
-                <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3.2}>
-                  <article className="cert-frame-card manuscript-hover-gold">
-                    <AnimatedFiligreeCorner
-                      position="top-left"
-                      className="cert-frame-card__corner cert-frame-card__corner--tl"
-                      reducedMotion={reducedMotion}
-                    />
-                    <AnimatedFiligreeCorner
-                      position="bottom-right"
-                      className="cert-frame-card__corner cert-frame-card__corner--br"
-                      reducedMotion={reducedMotion}
-                    />
+            {filteredCertificates.map((cert) => (
+              <ParchmentPlate key={cert.id} reducedMotion={reducedMotion} maxTilt={3.2}>
+                <article className="cert-frame-card manuscript-hover-gold">
+                  <AnimatedFiligreeCorner
+                    position="top-left"
+                    className="cert-frame-card__corner cert-frame-card__corner--tl"
+                    reducedMotion={reducedMotion}
+                  />
+                  <AnimatedFiligreeCorner
+                    position="bottom-right"
+                    className="cert-frame-card__corner cert-frame-card__corner--br"
+                    reducedMotion={reducedMotion}
+                  />
 
-                    <button
-                      type="button"
-                      className="cert-frame-card__preview"
-                      onClick={() => {
-                        onSelectSound?.();
-                        onInspectCertificate(cert, filteredCertificates);
-                      }}
-                      aria-label={`Inspect certificate: ${cert.title}`}
-                    >
-                      <img
-                        src={cert.imageSrc}
-                        alt={cert.title}
-                        loading="lazy"
-                        className="cert-frame-card__img"
-                      />
-                      <span className="cert-frame-card__hover">
-                        <Eye size={15} aria-hidden="true" />
-                        <span>Inspect Record</span>
-                      </span>
-                    </button>
+                  <button
+                    type="button"
+                    className="cert-frame-card__preview"
+                    onClick={() => {
+                      onSelectSound?.();
+                      onInspectCertificate(cert, filteredCertificates);
+                    }}
+                    aria-label={`Inspect certificate: ${cert.title}`}
+                  >
+                    <img
+                      src={cert.imageSrc}
+                      alt={cert.title}
+                      loading="lazy"
+                      className="cert-frame-card__img"
+                    />
+                    <span className="cert-frame-card__hover">
+                      <Eye size={15} aria-hidden="true" />
+                      <span>Inspect Record</span>
+                    </span>
+                  </button>
 
-                    <div className="cert-frame-card__body">
-                      <div className="cert-frame-card__meta">
-                        <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
-                        {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
-                      </div>
-                      <h3 className="cert-frame-card__title">{cert.title}</h3>
-                      <p className="cert-frame-card__issuer">{cert.issuer}</p>
-                      <p className="cert-frame-card__date">{cert.date}</p>
+                  <div className="cert-frame-card__body">
+                    <div className="cert-frame-card__meta">
+                      <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
+                      {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
                     </div>
-                  </article>
-                </ParchmentPlate>
-              </motion.div>
+                    <h3 className="cert-frame-card__title">{cert.title}</h3>
+                    <p className="cert-frame-card__issuer">{cert.issuer}</p>
+                    <p className="cert-frame-card__date">{cert.date}</p>
+                  </div>
+                </article>
+              </ParchmentPlate>
             ))}
           </motion.div>
         </AnimatePresence>

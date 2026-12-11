@@ -1,0 +1,459 @@
+.env-stage {
+  position: relative;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(200, 150, 62, 0.45);
+  background: linear-gradient(165deg, #22160d 0%, #140c07 100%);
+  color: var(--parchment-light);
+  padding: clamp(0.9rem, 2.2vw, 1.35rem);
+  box-shadow:
+    0 18px 40px rgba(15, 9, 5, 0.45),
+    inset 0 0 28px rgba(200, 150, 62, 0.08);
+  overflow: hidden;
+}
+
+.env-stage__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(200, 150, 62, 0.24);
+}
+
+.env-stage__badge {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.env-stage__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.env-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.26rem 0.65rem;
+  border-radius: 3px;
+  border: 1px solid rgba(200, 150, 62, 0.36);
+  background: rgba(245, 230, 196, 0.08);
+  color: var(--parchment-light);
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.env-ctrl-btn:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.env-ctrl-btn--primary {
+  background: rgba(200, 150, 62, 0.2);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+/* === 1. CompileX IDE Theater === */
+.cx-scene {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+}
+
+.cx-panel {
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.28);
+  background: rgba(15, 11, 8, 0.92);
+  padding: 0.65rem;
+}
+
+.cx-sidebar {
+  grid-row: 1 / 3;
+  font-size: 0.72rem;
+  color: var(--parchment-aged);
+}
+
+.cx-panel-title {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+  margin-bottom: 0.45rem;
+}
+
+.cx-file {
+  padding: 0.22rem 0.4rem;
+  border-radius: 3px;
+  margin-bottom: 0.2rem;
+}
+
+.cx-file.is-active {
+  background: rgba(200, 150, 62, 0.18);
+  color: var(--gold-bright);
+}
+
+.cx-editor {
+  min-height: 122px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #f3dfb8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cx-syn-kw { color: #e6a15c; }
+.cx-syn-fn { color: #8ec07c; }
+.cx-syn-str { color: #e5bb68; }
+
+.cx-terminal {
+  min-height: 76px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #98c379;
+  background: rgba(9, 7, 5, 0.96);
+}
+
+.cx-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  background: var(--gold-bright);
+  vertical-align: middle;
+  margin-left: 2px;
+  animation: envBlink 0.9s steps(2) infinite;
+}
+
+/* === 2. DataLens Analytics Laboratory === */
+.dl-scene {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.dl-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dl-stream-box {
+  position: relative;
+  height: 78px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.3);
+  background: rgba(14, 10, 7, 0.85);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.dl-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+}
+
+.dl-quality-pill {
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid rgba(110, 178, 138, 0.4);
+  background: rgba(43, 71, 58, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+}
+
+.dl-quality-pill strong {
+  color: #a9dec0;
+  font-size: 0.96rem;
+}
+
+.dl-charts-panel {
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.3);
+  background: rgba(14, 10, 7, 0.88);
+  padding: 0.75rem;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.dl-chart-svg {
+  width: 100%;
+  height: auto;
+}
+
+/* === 3. Memoir Intimate Diary === */
+.mem-scene {
+  display: flex;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.mem-diary-spread {
+  position: relative;
+  width: min(620px, 100%);
+  display: grid;
+  grid-template-columns: 0.9fr 14px 1.2fr;
+  border-radius: 6px;
+  border: 1.5px solid rgba(200, 150, 62, 0.45);
+  background: linear-gradient(155deg, #f3e2bb 0%, #e1bd82 100%);
+  color: var(--ink-black);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+.mem-page {
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mem-page--left {
+  background: rgba(212, 166, 98, 0.22);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.mem-vault-dial {
+  width: 66px;
+  height: 66px;
+  color: var(--wax-crimson);
+}
+
+.mem-page--right {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 23px,
+    rgba(98, 71, 48, 0.16) 24px
+  );
+  min-height: 185px;
+}
+
+.mem-spine {
+  background: linear-gradient(90deg, rgba(64, 38, 16, 0.08), rgba(48, 26, 10, 0.35), rgba(64, 38, 16, 0.08));
+}
+
+.mem-date {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wax-crimson);
+  font-weight: 700;
+}
+
+.mem-handwriting {
+  margin: 0.15rem 0 0;
+  font-style: italic;
+  font-size: 1.04rem;
+  line-height: 24px;
+  color: var(--ink-black);
+}
+
+/* === 4. ResumeIQ Document Scanning === */
+.riq-scene {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.riq-scanner-bay {
+  position: relative;
+  min-height: 195px;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.32);
+  background: rgba(14, 10, 7, 0.88);
+  padding: 0.85rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.7rem;
+  overflow: hidden;
+}
+
+.riq-resume-sheet {
+  width: 96px;
+  height: 132px;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #f4e3bc, #dfb774);
+  border: 1px solid rgba(98, 71, 48, 0.6);
+  padding: 0.48rem;
+  color: var(--ink-black);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.riq-sheet-line {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(52, 36, 23, 0.35);
+}
+
+.riq-sheet-line.is-title {
+  height: 6px;
+  width: 72%;
+  background: var(--wax-crimson);
+}
+
+.riq-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), #a9dec0, var(--gold-bright), transparent);
+  box-shadow: 0 0 14px rgba(229, 187, 104, 0.85);
+}
+
+.riq-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.riq-group-box {
+  padding: 0.55rem 0.72rem;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.3);
+  background: rgba(245, 230, 196, 0.08);
+  font-size: 0.82rem;
+}
+
+.riq-group-box strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+/* === 5. ResumeCraft Parchment Assembly === */
+.rc-scene {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.rc-form-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.rc-field {
+  padding: 0.4rem 0.62rem;
+  border-radius: 3px;
+  border: 1px solid rgba(200, 150, 62, 0.3);
+  background: rgba(14, 10, 7, 0.85);
+  font-size: 0.78rem;
+}
+
+.rc-field span {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-antique);
+}
+
+.rc-a4-sheet {
+  position: relative;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #f6e7c6, #e5c387);
+  color: var(--ink-black);
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(98, 71, 48, 0.55);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.rc-a4-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--ink-sepia);
+  padding-bottom: 0.25rem;
+}
+
+.rc-a4-block {
+  padding: 0.28rem 0.45rem;
+  border-left: 2px solid var(--wax-crimson);
+  background: rgba(255, 250, 236, 0.55);
+  font-size: 0.76rem;
+}
+
+.rc-a4-seal {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 0.16rem 0.46rem;
+  border-radius: 3px;
+  background: var(--wax-crimson);
+  color: var(--parchment-highlight);
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes envBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  .cx-scene,
+  .dl-scene,
+  .dl-charts-panel,
+  .riq-scene,
+  .rc-scene {
+    grid-template-columns: 1fr;
+  }
+
+  .cx-sidebar {
+    grid-row: auto;
+  }
+
+  .mem-diary-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .mem-spine {
+    height: 8px;
+  }
+}

@@ -4,10 +4,11 @@ import { Award, GraduationCap, MapPin, ScrollText } from 'lucide-react';
 import authorPortrait from '../../assets/images/jaswanth-author.webp';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { EDUCATION_TIMELINE, EXPERIENCE_RECORDS } from '../../data/education';
-import { ARCHIVE_EASE, INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
+import { INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
 import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
 import {
   AnimatedEngravedDivider,
+  AnimatedFiligreeCorner,
   KineticHeading,
   ParchmentPlate,
 } from '../../motion/MotionPrimitives';
@@ -23,49 +24,110 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
   reducedMotion = false,
 }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const portraitPlateRef = useRef<HTMLElement | null>(null);
   const chroniclesRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (reducedMotion || !chroniclesRef.current) return;
+    if (reducedMotion || !rootRef.current) return;
     ensureGsapPlugins();
 
     const ctx = gsap.context(() => {
-      const timelineSpine = chroniclesRef.current?.querySelector('.timeline-spine-line');
-      if (timelineSpine) {
-        gsap.fromTo(
-          timelineSpine,
-          { scaleY: 0, transformOrigin: 'top center' },
-          {
-            scaleY: 1,
-            duration: 0.9,
+      // 1. Ink-drawing reveal on portrait frame + concentric compass halo
+      if (portraitPlateRef.current) {
+        const inkPaths = portraitPlateRef.current.querySelectorAll('.portrait-ink-stroke');
+        inkPaths.forEach((el) => {
+          if (el instanceof SVGGeometryElement) {
+            const len = el.getTotalLength();
+            gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+          }
+        });
+
+        const portraitTl = gsap.timeline({ delay: 0.08 });
+        portraitTl
+          .to(inkPaths, {
+            strokeDashoffset: 0,
+            duration: 1.05,
+            stagger: 0.12,
             ease: 'power2.out',
-            scrollTrigger: {
-              trigger: chroniclesRef.current,
-              start: 'top 84%',
-              once: true,
+          })
+          .fromTo(
+            '.author-portrait-plate__img',
+            { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.04, opacity: 0.45 },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              scale: 1,
+              opacity: 1,
+              duration: 1.05,
+              ease: 'power3.out',
             },
-          },
-        );
+            0.22,
+          )
+          .to(
+            '.portrait-ink-overlay',
+            { opacity: 0.28, duration: 0.8, ease: 'power2.out' },
+            0.9,
+          );
       }
 
-      const items = chroniclesRef.current?.querySelectorAll('.chronicle-reveal-card');
-      if (items && items.length > 0) {
-        gsap.fromTo(
-          items,
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.52,
-            stagger: 0.09,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: chroniclesRef.current,
-              start: 'top 82%',
-              once: true,
+      // 2. Scroll-triggered illustrated timeline spine & nodes
+      if (chroniclesRef.current) {
+        const timelineSpine = chroniclesRef.current.querySelector('.timeline-spine-line');
+        const nodes = chroniclesRef.current.querySelectorAll('.timeline-item__node');
+        const items = chroniclesRef.current.querySelectorAll('.chronicle-reveal-card');
+
+        if (timelineSpine) {
+          gsap.fromTo(
+            timelineSpine,
+            { scaleY: 0, transformOrigin: 'top center' },
+            {
+              scaleY: 1,
+              duration: 0.95,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: chroniclesRef.current,
+                start: 'top 84%',
+                once: true,
+              },
             },
-          },
-        );
+          );
+        }
+
+        if (nodes.length > 0) {
+          gsap.fromTo(
+            nodes,
+            { scale: 0 },
+            {
+              scale: 1,
+              duration: 0.4,
+              stagger: 0.14,
+              ease: 'back.out(1.7)',
+              scrollTrigger: {
+                trigger: chroniclesRef.current,
+                start: 'top 82%',
+                once: true,
+              },
+            },
+          );
+        }
+
+        if (items.length > 0) {
+          gsap.fromTo(
+            items,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.52,
+              stagger: 0.1,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: chroniclesRef.current,
+                start: 'top 82%',
+                once: true,
+              },
+            },
+          );
+        }
       }
     }, rootRef);
 
@@ -87,13 +149,29 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
 
       {/* Portrait & Identity Spread */}
       <div className="author-spread">
-        <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3.5}>
-          <motion.figure
-            className="author-portrait-plate"
-            initial={reducedMotion ? false : { opacity: 0, clipPath: 'inset(0 0 22% 0)', scale: 0.98 }}
-            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', scale: 1 }}
-            transition={{ duration: 0.85, ease: ARCHIVE_EASE }}
-          >
+        <ParchmentPlate reducedMotion={reducedMotion} maxTilt={4}>
+          <figure ref={portraitPlateRef} className="author-portrait-plate">
+            <AnimatedFiligreeCorner
+              position="top-left"
+              className="author-plate-corner author-plate-corner--tl"
+              reducedMotion={reducedMotion}
+            />
+            <AnimatedFiligreeCorner
+              position="top-right"
+              className="author-plate-corner author-plate-corner--tr"
+              reducedMotion={reducedMotion}
+            />
+            <AnimatedFiligreeCorner
+              position="bottom-left"
+              className="author-plate-corner author-plate-corner--bl"
+              reducedMotion={reducedMotion}
+            />
+            <AnimatedFiligreeCorner
+              position="bottom-right"
+              className="author-plate-corner author-plate-corner--br"
+              reducedMotion={reducedMotion}
+            />
+
             <div className="author-portrait-plate__frame">
               <img
                 src={authorPortrait}
@@ -102,7 +180,44 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
                 width={1000}
                 height={1094}
               />
+
+              {/* Animated Ink-Drawing Astrolabe Sketch Overlay */}
+              {!reducedMotion && (
+                <svg
+                  className="portrait-ink-overlay"
+                  viewBox="0 0 300 328"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="150"
+                    cy="126"
+                    r="102"
+                    stroke="#3c2919"
+                    strokeWidth="1.2"
+                    className="portrait-ink-stroke"
+                  />
+                  <circle
+                    cx="150"
+                    cy="126"
+                    r="86"
+                    stroke="#9d6f28"
+                    strokeWidth="0.9"
+                    className="portrait-ink-stroke"
+                  />
+                  <rect
+                    x="10"
+                    y="10"
+                    width="280"
+                    height="308"
+                    stroke="#3c2919"
+                    strokeWidth="1.1"
+                    className="portrait-ink-stroke"
+                  />
+                </svg>
+              )}
             </div>
+
             <figcaption className="author-portrait-plate__caption">
               <span>Plate I · {AUTHOR_PROFILE.name}</span>
               <span className="author-portrait-plate__loc">
@@ -110,7 +225,7 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
                 {AUTHOR_PROFILE.location}
               </span>
             </figcaption>
-          </motion.figure>
+          </figure>
         </ParchmentPlate>
 
         <motion.div
@@ -151,9 +266,8 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
 
       <AnimatedEngravedDivider className="author-section-divider" width="100%" reducedMotion={reducedMotion} />
 
-      {/* Education & Experience Columns (ScrollTrigger progressive reveal) */}
+      {/* Education & Experience Columns */}
       <div ref={chroniclesRef} className="author-chronicles">
-        {/* Education Timeline */}
         <section aria-labelledby="education-heading" className="chronicle-column">
           <div className="chronicle-column__head">
             <GraduationCap size={20} aria-hidden="true" />
@@ -181,7 +295,6 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
           </ol>
         </section>
 
-        {/* Training & Internship Chronicle */}
         <section aria-labelledby="training-heading" className="chronicle-column">
           <div className="chronicle-column__head">
             <ScrollText size={20} aria-hidden="true" />
