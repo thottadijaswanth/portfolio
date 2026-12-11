@@ -9,6 +9,7 @@ html {
   scroll-behavior: smooth;
   background-color: var(--archive-void);
   color: var(--parchment-light);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

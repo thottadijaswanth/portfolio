@@ -9,6 +9,7 @@
   padding: clamp(0.9rem, 2.8vw, 1.85rem) clamp(1rem, 3vw, 2.25rem);
   max-width: 1180px;
   margin: 0 auto;
+  overflow-x: clip;
 }
 
 .archive-entrance__top-actions {
@@ -150,6 +151,7 @@
   display: grid;
   place-items: center;
   perspective: 1600px;
+  overflow-x: clip;
 }
 
 .archive-sanctum-doors {
@@ -158,6 +160,7 @@
   display: grid;
   place-items: center;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .sanctum-arch-frame {
