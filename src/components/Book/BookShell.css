@@ -215,6 +215,17 @@
   );
 }
 
+.folio-opposing-watermark {
+  position: absolute;
+  inset: 12% 10%;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: min(360px, 65%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' fill='none'%3E%3Ccircle cx='90' cy='90' r='82' stroke='%235f4630' stroke-width='1.2'/%3E%3Ccircle cx='90' cy='90' r='56' stroke='%235f4630' stroke-width='1' stroke-dasharray='4 4'/%3E%3Cpath d='M90 12L94 84L168 90L94 96L90 168L86 96L12 90L86 84Z' stroke='%235f4630' stroke-width='1'/%3E%3C/svg%3E");
+}
+
 .folio-corner {
   position: absolute;
   width: clamp(28px, 3vw, 40px);

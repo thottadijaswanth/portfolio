@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundEngine } from '../audio/soundEngine';
 
 export type NarrationState = 'idle' | 'speaking' | 'paused';
 
 export function useArchiveAudio() {
-  // Sound & narration are strictly OFF by default
+  // Sound & voice narration are opt-in (OFF by default)
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [volume, setVolumeState] = useState(0.55);
-  const [narrationEnabled, setNarrationEnabled] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [narrationState, setNarrationState] = useState<NarrationState>('idle');
   const [activeNarrationText, setActiveNarrationText] = useState<string | null>(null);
+  const speechIdRef = useRef(0);
 
   const speechSupported =
     typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -29,6 +30,7 @@ export function useArchiveAudio() {
   }, []);
 
   const stopNarration = useCallback(() => {
+    speechIdRef.current += 1;
     if (speechSupported) {
       window.speechSynthesis.cancel();
     }
@@ -36,54 +38,62 @@ export function useArchiveAudio() {
     setActiveNarrationText(null);
   }, [speechSupported]);
 
-  const toggleNarrationEnabled = useCallback(() => {
-    setNarrationEnabled((prev) => {
-      const next = !prev;
-      if (!next) {
+  const setVoiceMuted = useCallback(
+    (muted: boolean) => {
+      setVoiceEnabled(!muted);
+      if (muted) {
         stopNarration();
       }
-      return next;
-    });
-  }, [stopNarration]);
+    },
+    [stopNarration],
+  );
 
   const speakPassage = useCallback(
-    (text: string) => {
-      if (!speechSupported) return;
-      if (!narrationEnabled) {
-        setNarrationEnabled(true);
+    (text: string): Promise<'ended' | 'cancelled'> => {
+      if (!speechSupported) {
+        return Promise.resolve('cancelled');
       }
+      setVoiceEnabled(true);
+      const token = ++speechIdRef.current;
 
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.94;
-      utterance.pitch = 0.92;
-      utterance.volume = Math.min(1, volume + 0.25);
 
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find(
-          (v) => /en/i.test(v.lang) && /(natural|daniel|george|oliver|google uk)/i.test(v.name),
-        ) || voices.find((v) => /en/i.test(v.lang));
-      if (preferred) {
-        utterance.voice = preferred;
-      }
+      return new Promise((resolve) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.92;
+        utterance.pitch = 0.92;
+        utterance.volume = Math.min(1, volume + 0.25);
 
-      utterance.onstart = () => {
-        setNarrationState('speaking');
-        setActiveNarrationText(text);
-      };
-      utterance.onend = () => {
-        setNarrationState('idle');
-        setActiveNarrationText(null);
-      };
-      utterance.onerror = () => {
-        setNarrationState('idle');
-        setActiveNarrationText(null);
-      };
+        const voices = window.speechSynthesis.getVoices();
+        const preferred =
+          voices.find(
+            (v) => /en/i.test(v.lang) && /(natural|daniel|george|oliver|google uk)/i.test(v.name),
+          ) || voices.find((v) => /en/i.test(v.lang));
+        if (preferred) {
+          utterance.voice = preferred;
+        }
 
-      window.speechSynthesis.speak(utterance);
+        const finish = (result: 'ended' | 'cancelled') => {
+          if (speechIdRef.current === token) {
+            setNarrationState('idle');
+            setActiveNarrationText(null);
+          }
+          resolve(result);
+        };
+
+        utterance.onstart = () => {
+          if (speechIdRef.current === token) {
+            setNarrationState('speaking');
+            setActiveNarrationText(text);
+          }
+        };
+        utterance.onend = () => finish('ended');
+        utterance.onerror = () => finish('cancelled');
+
+        window.speechSynthesis.speak(utterance);
+      });
     },
-    [narrationEnabled, speechSupported, volume],
+    [speechSupported, volume],
   );
 
   const pauseOrResumeNarration = useCallback(() => {
@@ -111,8 +121,8 @@ export function useArchiveAudio() {
     toggleSound,
     volume,
     setVolume,
-    narrationEnabled,
-    toggleNarrationEnabled,
+    voiceEnabled,
+    setVoiceMuted,
     narrationState,
     activeNarrationText,
     speechSupported,

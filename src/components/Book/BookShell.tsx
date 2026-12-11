@@ -18,7 +18,6 @@ import { NarrationState } from '../../hooks/useArchiveAudio';
 import { ARCHIVE_EASE, PAGE_TURN_TRANSITION } from '../../motion/archiveMotion';
 import { AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
 import { ChapterId } from '../../types/portfolio';
-import { FloatingBookNav } from '../Navigation/FloatingBookNav';
 import './BookShell.css';
 
 interface BookShellProps {
@@ -99,9 +98,9 @@ export const BookShell: React.FC<BookShellProps> = ({
     : {
         initial: (dir: number) => ({
           opacity: 0,
-          rotateY: dir > 0 ? 22 : -22,
-          x: dir > 0 ? 34 : -34,
-          scale: 0.985,
+          rotateY: dir > 0 ? 18 : -18,
+          x: dir > 0 ? 54 : -54,
+          scale: 0.975,
           transformOrigin: dir > 0 ? 'left center' : 'right center',
         }),
         animate: {
@@ -113,9 +112,9 @@ export const BookShell: React.FC<BookShellProps> = ({
         },
         exit: (dir: number) => ({
           opacity: 0,
-          rotateY: dir > 0 ? -22 : 22,
-          x: dir > 0 ? -34 : 34,
-          scale: 0.985,
+          rotateY: dir > 0 ? -18 : 18,
+          x: dir > 0 ? -54 : 54,
+          scale: 0.975,
           transformOrigin: dir > 0 ? 'left center' : 'right center',
         }),
       };
@@ -254,15 +253,24 @@ export const BookShell: React.FC<BookShellProps> = ({
                 className="book-folio parchment-surface"
                 aria-label={activeMeta.title}
               >
-                {/* Animated Page-Curl Shadow Sweep */}
+                {/* Opposing Mid-layer Watermark & Page-Curl Shadow Sweep */}
                 {!reducedMotion && (
-                  <motion.div
-                    className="folio-turn-glint"
-                    aria-hidden="true"
-                    initial={{ opacity: 0.4, x: direction > 0 ? '45%' : '-45%' }}
-                    animate={{ opacity: 0, x: '0%' }}
-                    transition={{ duration: 0.58, ease: ARCHIVE_EASE }}
-                  />
+                  <>
+                    <motion.div
+                      className="folio-turn-glint"
+                      aria-hidden="true"
+                      initial={{ opacity: 0.45, x: direction > 0 ? '52%' : '-52%' }}
+                      animate={{ opacity: 0, x: '0%' }}
+                      transition={{ duration: 0.62, ease: ARCHIVE_EASE }}
+                    />
+                    <motion.div
+                      className="folio-opposing-watermark"
+                      aria-hidden="true"
+                      initial={{ x: direction > 0 ? -28 : 28, opacity: 0 }}
+                      animate={{ x: 0, opacity: 0.055 }}
+                      transition={{ duration: 0.72, ease: ARCHIVE_EASE }}
+                    />
+                  </>
                 )}
 
                 <AnimatedFiligreeCorner
@@ -410,20 +418,6 @@ export const BookShell: React.FC<BookShellProps> = ({
           </div>
         </motion.div>
       </main>
-
-      {/* Persistent Floating Book Navigation Compass */}
-      <FloatingBookNav
-        currentChapter={currentChapter}
-        onSelectChapter={onSelectChapter}
-        onOpenToc={onOpenToc}
-        onOpenProfessionalView={onOpenProfessionalView}
-        onCloseBook={onCloseBook}
-        soundEnabled={soundEnabled}
-        onToggleSound={onToggleSound}
-        volume={volume}
-        onChangeVolume={onChangeVolume}
-        reducedMotion={reducedMotion}
-      />
     </div>
   );
 };

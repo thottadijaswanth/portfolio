@@ -193,14 +193,13 @@
   gap: 1rem;
 }
 
-.timeline-list::before {
-  content: '';
+.timeline-spine-line {
   position: absolute;
   left: 5px;
   top: 8px;
   bottom: 8px;
   width: 1.5px;
-  background: linear-gradient(180deg, var(--gold-burnished), rgba(98, 71, 48, 0.3));
+  background: linear-gradient(180deg, var(--gold-burnished), rgba(98, 71, 48, 0.35));
 }
 
 .timeline-item {

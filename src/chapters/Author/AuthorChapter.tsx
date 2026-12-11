@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Award, GraduationCap, MapPin, ScrollText } from 'lucide-react';
 import authorPortrait from '../../assets/images/jaswanth-author.webp';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { EDUCATION_TIMELINE, EXPERIENCE_RECORDS } from '../../data/education';
 import { ARCHIVE_EASE, INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
+import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
 import {
   AnimatedEngravedDivider,
-  InkReveal,
+  KineticHeading,
   ParchmentPlate,
 } from '../../motion/MotionPrimitives';
 import './AuthorChapter.css';
@@ -21,11 +22,65 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
   onOpenCertificate,
   reducedMotion = false,
 }) => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const chroniclesRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !chroniclesRef.current) return;
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      const timelineSpine = chroniclesRef.current?.querySelector('.timeline-spine-line');
+      if (timelineSpine) {
+        gsap.fromTo(
+          timelineSpine,
+          { scaleY: 0, transformOrigin: 'top center' },
+          {
+            scaleY: 1,
+            duration: 0.9,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: chroniclesRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        );
+      }
+
+      const items = chroniclesRef.current?.querySelectorAll('.chronicle-reveal-card');
+      if (items && items.length > 0) {
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 18 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.52,
+            stagger: 0.09,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: chroniclesRef.current,
+              start: 'top 82%',
+              once: true,
+            },
+          },
+        );
+      }
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
   return (
-    <div className="author-chapter">
+    <div ref={rootRef} className="author-chapter">
       <header className="chapter-banner">
         <p className="manuscript-caption">Chapter I</p>
-        <h1 className="chapter-banner__title manuscript-display">The Author</h1>
+        <KineticHeading
+          text="The Author"
+          className="chapter-banner__title manuscript-display"
+          reducedMotion={reducedMotion}
+        />
         <p className="chapter-banner__subtitle">“The Person Behind the Creation”</p>
         <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
@@ -35,9 +90,9 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
         <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3.5}>
           <motion.figure
             className="author-portrait-plate"
-            initial={reducedMotion ? false : { opacity: 0, clipPath: 'inset(0 0 18% 0)' }}
-            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
-            transition={{ duration: 0.78, ease: ARCHIVE_EASE }}
+            initial={reducedMotion ? false : { opacity: 0, clipPath: 'inset(0 0 22% 0)', scale: 0.98 }}
+            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)', scale: 1 }}
+            transition={{ duration: 0.85, ease: ARCHIVE_EASE }}
           >
             <div className="author-portrait-plate__frame">
               <img
@@ -85,7 +140,7 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
             </h3>
             <ul className="author-interests__list">
               {AUTHOR_PROFILE.interests.map((interest) => (
-                <li key={interest} className="author-interest-pill">
+                <li key={interest} className="author-interest-pill manuscript-hover-gold">
                   {interest}
                 </li>
               ))}
@@ -96,8 +151,8 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
 
       <AnimatedEngravedDivider className="author-section-divider" width="100%" reducedMotion={reducedMotion} />
 
-      {/* Education & Experience Columns */}
-      <div className="author-chronicles">
+      {/* Education & Experience Columns (ScrollTrigger progressive reveal) */}
+      <div ref={chroniclesRef} className="author-chronicles">
         {/* Education Timeline */}
         <section aria-labelledby="education-heading" className="chronicle-column">
           <div className="chronicle-column__head">
@@ -108,21 +163,20 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
           </div>
 
           <ol className="timeline-list">
-            {EDUCATION_TIMELINE.map((edu, idx) => (
-              <InkReveal key={edu.id} delay={idx * 0.08} reducedMotion={reducedMotion}>
-                <li className="timeline-item">
-                  <span className="timeline-item__node" aria-hidden="true" />
-                  <div className="timeline-item__card manuscript-hover-gold">
-                    <div className="timeline-item__meta">
-                      <span className="timeline-item__period">{edu.period}</span>
-                      <span className="timeline-item__score">{edu.score}</span>
-                    </div>
-                    <h3 className="timeline-item__title">{edu.degree}</h3>
-                    <p className="timeline-item__org">{edu.institution}</p>
-                    <p className="timeline-item__loc">{edu.location}</p>
+            <span className="timeline-spine-line" aria-hidden="true" />
+            {EDUCATION_TIMELINE.map((edu) => (
+              <li key={edu.id} className="timeline-item chronicle-reveal-card">
+                <span className="timeline-item__node" aria-hidden="true" />
+                <div className="timeline-item__card manuscript-hover-gold">
+                  <div className="timeline-item__meta">
+                    <span className="timeline-item__period">{edu.period}</span>
+                    <span className="timeline-item__score">{edu.score}</span>
                   </div>
-                </li>
-              </InkReveal>
+                  <h3 className="timeline-item__title">{edu.degree}</h3>
+                  <p className="timeline-item__org">{edu.institution}</p>
+                  <p className="timeline-item__loc">{edu.location}</p>
+                </div>
+              </li>
             ))}
           </ol>
         </section>
@@ -137,31 +191,32 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
           </div>
 
           <div className="experience-list">
-            {EXPERIENCE_RECORDS.map((exp, idx) => (
-              <InkReveal key={exp.id} delay={idx * 0.1} reducedMotion={reducedMotion}>
-                <article className="experience-card manuscript-hover-gold">
-                  <div className="experience-card__top">
-                    <span className="experience-card__kind">
-                      {exp.kind === 'internship' ? 'Verified Internship' : 'Industrial Training'}
-                    </span>
-                    <span className="experience-card__period">{exp.period}</span>
-                  </div>
-                  <h3 className="experience-card__title">{exp.title}</h3>
-                  <p className="experience-card__org">{exp.organization}</p>
-                  {exp.program && <p className="experience-card__program">{exp.program}</p>}
-                  <p className="experience-card__summary">{exp.verifiedSummary}</p>
-                  {exp.certificateId && onOpenCertificate && (
-                    <button
-                      type="button"
-                      className="experience-card__cert-btn"
-                      onClick={() => onOpenCertificate(exp.certificateId!)}
-                    >
-                      <Award size={14} aria-hidden="true" />
-                      <span>Inspect Verified Certificate</span>
-                    </button>
-                  )}
-                </article>
-              </InkReveal>
+            {EXPERIENCE_RECORDS.map((exp) => (
+              <article
+                key={exp.id}
+                className="experience-card chronicle-reveal-card manuscript-hover-gold"
+              >
+                <div className="experience-card__top">
+                  <span className="experience-card__kind">
+                    {exp.kind === 'internship' ? 'Verified Internship' : 'Industrial Training'}
+                  </span>
+                  <span className="experience-card__period">{exp.period}</span>
+                </div>
+                <h3 className="experience-card__title">{exp.title}</h3>
+                <p className="experience-card__org">{exp.organization}</p>
+                {exp.program && <p className="experience-card__program">{exp.program}</p>}
+                <p className="experience-card__summary">{exp.verifiedSummary}</p>
+                {exp.certificateId && onOpenCertificate && (
+                  <button
+                    type="button"
+                    className="experience-card__cert-btn"
+                    onClick={() => onOpenCertificate(exp.certificateId!)}
+                  >
+                    <Award size={14} aria-hidden="true" />
+                    <span>Inspect Verified Certificate</span>
+                  </button>
+                )}
+              </article>
             ))}
           </div>
         </section>

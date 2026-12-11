@@ -31,6 +31,63 @@ export const InkReveal: React.FC<InkRevealProps> = ({
   );
 };
 
+interface KineticHeadingProps {
+  text: string;
+  as?: 'h1' | 'h2' | 'p';
+  className?: string;
+  reducedMotion?: boolean;
+  delay?: number;
+}
+
+/**
+ * Masked word-by-word kinetic typography reveal with subtle tracking settle.
+ */
+export const KineticHeading: React.FC<KineticHeadingProps> = ({
+  text,
+  as = 'h1',
+  className = '',
+  reducedMotion = false,
+  delay = 0.04,
+}) => {
+  const words = text.split(' ');
+  const Tag = as;
+
+  if (reducedMotion) {
+    return <Tag className={className}>{text}</Tag>;
+  }
+
+  return (
+    <Tag className={className} aria-label={text}>
+      {words.map((word, idx) => (
+        <React.Fragment key={`${word}-${idx}`}>
+          <span
+            style={{
+              display: 'inline-block',
+              overflow: 'hidden',
+              verticalAlign: 'bottom',
+            }}
+            aria-hidden="true"
+          >
+            <motion.span
+              style={{ display: 'inline-block' }}
+              initial={{ y: '105%', opacity: 0, letterSpacing: '0.1em' }}
+              animate={{ y: '0%', opacity: 1, letterSpacing: '0.04em' }}
+              transition={{
+                duration: 0.52,
+                delay: delay + idx * 0.055,
+                ease: ARCHIVE_EASE,
+              }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {idx < words.length - 1 ? ' ' : null}
+        </React.Fragment>
+      ))}
+    </Tag>
+  );
+};
+
 interface AnimatedDividerProps {
   className?: string;
   width?: string;

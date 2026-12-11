@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { ARCHIVE_EASE, INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
-import { AnimatedEngravedDivider } from '../../motion/MotionPrimitives';
+import { AnimatedEngravedDivider, KineticHeading } from '../../motion/MotionPrimitives';
 import {
   AstrolabeSeal,
   GitHubGlyph,
@@ -55,9 +55,11 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
     >
       <header className="chapter-banner">
         <p className="manuscript-caption">Chapter V</p>
-        <h1 className="chapter-banner__title manuscript-display">
-          The Unwritten Chapter
-        </h1>
+        <KineticHeading
+          text="The Unwritten Chapter"
+          className="chapter-banner__title manuscript-display"
+          reducedMotion={reducedMotion}
+        />
         <p className="chapter-banner__subtitle">“Let&apos;s Build Something Together”</p>
         <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
@@ -78,9 +80,13 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
         <p className="unwritten-closing-plate__message">
           “{AUTHOR_PROFILE.closingMessage}”
         </p>
-        <p className="unwritten-closing-plate__inscription">
-          “{AUTHOR_PROFILE.finalInscription}”
-        </p>
+        <KineticHeading
+          text={`“${AUTHOR_PROFILE.finalInscription}”`}
+          as="p"
+          className="unwritten-closing-plate__inscription"
+          reducedMotion={reducedMotion}
+          delay={0.25}
+        />
       </motion.div>
 
       {/* Primary Contact & Resume Actions */}

@@ -3,7 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Compass, ExternalLink } from 'lucide-react';
 import { PROJECTS } from '../../data/projects';
 import { ARCHIVE_EASE, PORTAL_CARD_VARIANTS } from '../../motion/archiveMotion';
-import { AnimatedEngravedDivider, ParchmentPlate } from '../../motion/MotionPrimitives';
+import {
+  AnimatedEngravedDivider,
+  KineticHeading,
+  ParchmentPlate,
+} from '../../motion/MotionPrimitives';
 import { PortalArchway } from '../../components/Illustrations/OrnamentalSvg';
 import { TechIcon } from '../../components/Illustrations/TechIcons';
 import { ProjectShowcase } from '../../components/ProjectShowcase/ProjectShowcase';
@@ -21,27 +25,42 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
   reducedMotion,
 }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
 
   const activeProject = selectedProjectId
     ? PROJECTS.find((p) => p.id === selectedProjectId) || null
     : null;
+
+  const handleStepProject = (nextId: string, dir?: 1 | -1) => {
+    if (dir) {
+      setSlideDirection(dir);
+    } else if (activeProject) {
+      const prevIdx = PROJECTS.findIndex((p) => p.id === activeProject.id);
+      const nextIdx = PROJECTS.findIndex((p) => p.id === nextId);
+      setSlideDirection(nextIdx >= prevIdx ? 1 : -1);
+    } else {
+      setSlideDirection(1);
+    }
+    onSelectProject(nextId);
+  };
 
   return (
     <div className="worlds-chapter">
       <AnimatePresence mode="wait">
         {activeProject ? (
           <motion.div
-            key={`showcase-${activeProject.id}`}
-            initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
+            key="worlds-showcase-mode"
+            initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: ARCHIVE_EASE }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.36, ease: ARCHIVE_EASE }}
           >
             <ProjectShowcase
               project={activeProject}
               allProjects={PROJECTS}
+              slideDirection={slideDirection}
               onBackToChamber={() => onSelectProject(null)}
-              onSelectProject={(id) => onSelectProject(id)}
+              onSelectProject={handleStepProject}
               reducedMotion={reducedMotion}
             />
           </motion.div>
@@ -56,9 +75,11 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
           >
             <header className="chapter-banner">
               <p className="manuscript-caption">Chapter III</p>
-              <h1 className="chapter-banner__title manuscript-display">
-                The Worlds I&apos;ve Built
-              </h1>
+              <KineticHeading
+                text="The Worlds I've Built"
+                className="chapter-banner__title manuscript-display"
+                reducedMotion={reducedMotion}
+              />
               <p className="chapter-banner__subtitle">“Projects and Engineering”</p>
               <AnimatedEngravedDivider
                 width="min(340px, 85%)"
@@ -67,7 +88,7 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
             </header>
 
             <p className="worlds-intro">
-              Five engraved portals stand within this sanctum, each housing a distinct engineered world. Approach any archway to awaken its runes, or step through to explore its architecture and live deployment.
+              Five engraved portals stand within this sanctum, each housing a distinct engineered world. Approach any archway to awaken its runes, or step through to glide horizontally across all five showcases.
             </p>
 
             <div className="portals-chamber">
@@ -81,7 +102,7 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
                     initial={reducedMotion ? false : 'hidden'}
                     animate="visible"
                   >
-                    <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3}>
+                    <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3.5}>
                       <article
                         className={`portal-gateway portal-gateway--${project.portalMotif} ${
                           isHovered ? 'is-awakened' : ''
@@ -92,7 +113,7 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
                         <button
                           type="button"
                           className="portal-gateway__trigger"
-                          onClick={() => onSelectProject(project.id)}
+                          onClick={() => handleStepProject(project.id, 1)}
                           aria-label={`Enter Portal ${project.roman}: ${project.name}`}
                         >
                           <span className="portal-gateway__crest">Portal {project.roman}</span>

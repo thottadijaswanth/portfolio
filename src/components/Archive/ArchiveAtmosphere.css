@@ -1,6 +1,7 @@
 .archive-atmosphere {
   --parallax-x: 0px;
   --parallax-y: 0px;
+  --chapter-drift-x: 0px;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -15,8 +16,12 @@
 }
 
 .archive-layer--bg {
-  transform: translate3d(calc(var(--parallax-x) * -0.35), calc(var(--parallax-y) * -0.35), 0);
-  transition: transform 240ms ease-out;
+  transform: translate3d(
+    calc(var(--parallax-x) * -0.35 + var(--chapter-drift-x)),
+    calc(var(--parallax-y) * -0.35),
+    0
+  );
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .archive-layer--mid {
@@ -80,6 +85,23 @@
   width: 13%;
   transform: rotate(-12deg);
   animation-delay: -5.5s;
+}
+
+/* Chapter-specific atmospheric shading */
+.archive-atmosphere--spellbook .archive-ray {
+  background: linear-gradient(
+    180deg,
+    rgba(216, 186, 112, 0.13) 0%,
+    rgba(88, 146, 118, 0.05) 55%,
+    transparent 90%
+  );
+}
+
+.archive-atmosphere--milestones .archive-candlelight {
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 34%, rgba(229, 187, 104, 0.15), transparent 72%),
+    radial-gradient(ellipse 28% 24% at 14% 76%, rgba(164, 52, 42, 0.09), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 86% 76%, rgba(229, 175, 86, 0.08), transparent 70%);
 }
 
 .archive-atmosphere.is-reduced .archive-ray {

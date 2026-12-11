@@ -1,8 +1,11 @@
 import React, { useEffect, useRef } from 'react';
+import { ChapterId } from '../../types/portfolio';
 import './ArchiveAtmosphere.css';
 
 interface ArchiveAtmosphereProps {
   reducedMotion: boolean;
+  activeChapter?: ChapterId;
+  chapterIndex?: number;
 }
 
 const GOLDEN_DUST_MOTES = [
@@ -24,7 +27,11 @@ const GOLDEN_DUST_MOTES = [
   { left: '24%', top: '82%', delay: '3.2s', duration: '16s', size: 2, bright: false },
 ];
 
-export const ArchiveAtmosphere: React.FC<ArchiveAtmosphereProps> = ({ reducedMotion }) => {
+export const ArchiveAtmosphere: React.FC<ArchiveAtmosphereProps> = ({
+  reducedMotion,
+  activeChapter = 'author',
+  chapterIndex = 0,
+}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -57,10 +64,16 @@ export const ArchiveAtmosphere: React.FC<ArchiveAtmosphereProps> = ({ reducedMot
     };
   }, [reducedMotion]);
 
+  // Opposing layered background drift when turning chapters
+  const bgOffsetX = reducedMotion ? 0 : (chapterIndex - 2) * -14;
+
   return (
     <div
       ref={containerRef}
-      className={`archive-atmosphere ${reducedMotion ? 'is-reduced' : ''}`}
+      className={`archive-atmosphere archive-atmosphere--${activeChapter} ${
+        reducedMotion ? 'is-reduced' : ''
+      }`}
+      style={{ '--chapter-drift-x': `${bgOffsetX}px` } as React.CSSProperties}
       aria-hidden="true"
     >
       {/* LAYER 1 (Background): Gothic Cathedral Vaults, Distant Clerestory Windows & Stacks */}

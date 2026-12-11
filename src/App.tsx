@@ -153,10 +153,15 @@ export const App: React.FC = () => {
   );
 
   const isAnyModalOpen = tocOpen || activeCertificate !== null;
+  const currentChapterIndex = CHAPTERS.findIndex((c) => c.id === currentChapter);
 
   return (
     <>
-      <ArchiveAtmosphere reducedMotion={reducedMotion} />
+      <ArchiveAtmosphere
+        reducedMotion={reducedMotion}
+        activeChapter={viewMode === 'book' ? currentChapter : 'author'}
+        chapterIndex={viewMode === 'book' && currentChapterIndex >= 0 ? currentChapterIndex : 2}
+      />
 
       {viewMode === 'entrance' && (
         <ArchiveEntrance
@@ -168,7 +173,10 @@ export const App: React.FC = () => {
           }}
           onDoorsOpenSound={() => audio.playArchiveDoors()}
           onBookOpenSound={() => audio.playBookOpen()}
-          onSpeakIntro={(text) => audio.speakPassage(text)}
+          speakPassage={audio.speakPassage}
+          stopNarration={audio.stopNarration}
+          voiceEnabled={audio.voiceEnabled}
+          onSetVoiceMuted={audio.setVoiceMuted}
           speechSupported={audio.speechSupported}
           reducedMotion={reducedMotion}
         />

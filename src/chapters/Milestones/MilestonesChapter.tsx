@@ -1,13 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Code2, ExternalLink, Eye, ScrollText } from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { CERTIFICATE_CATEGORIES, CERTIFICATE_RECORDS } from '../../data/certificates';
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
+import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
 import {
   AnimatedEngravedDivider,
   AnimatedFiligreeCorner,
   InkReveal,
+  KineticHeading,
   ParchmentPlate,
 } from '../../motion/MotionPrimitives';
 import { CertificateRecord } from '../../types/portfolio';
@@ -58,17 +60,52 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
   onSelectSound,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   const filteredCertificates = useMemo(() => {
     if (selectedCategory === 'all') return CERTIFICATE_RECORDS;
     return CERTIFICATE_RECORDS.filter((c) => c.category === selectedCategory);
   }, [selectedCategory]);
 
+  useEffect(() => {
+    if (reducedMotion || !gridRef.current) return;
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      const cards = gridRef.current?.querySelectorAll('.cert-frame-card');
+      if (cards && cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 16, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.42,
+            stagger: 0.045,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top 86%',
+              once: true,
+            },
+          },
+        );
+      }
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion, selectedCategory]);
+
   return (
     <div className="milestones-chapter">
       <header className="chapter-banner">
         <p className="manuscript-caption">Chapter IV</p>
-        <h1 className="chapter-banner__title manuscript-display">The Milestones</h1>
+        <KineticHeading
+          text="The Milestones"
+          className="chapter-banner__title manuscript-display"
+          reducedMotion={reducedMotion}
+        />
         <p className="chapter-banner__subtitle">“Recognition Along the Journey”</p>
         <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
@@ -172,6 +209,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
 
         <AnimatePresence mode="wait">
           <motion.div
+            ref={gridRef}
             key={selectedCategory}
             className="certificate-grid"
             initial={reducedMotion ? false : { opacity: 0, y: 10 }}
