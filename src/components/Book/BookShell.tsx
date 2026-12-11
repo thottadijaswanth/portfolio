@@ -7,8 +7,6 @@ import {
   ChevronRight,
   Home,
   Sparkles,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { AUTHOR_PROFILE, CHAPTERS } from '../../data/author';
 import { ARCHIVE_EASE, PAGE_TURN_TRANSITION } from '../../motion/archiveMotion';
@@ -25,10 +23,6 @@ interface BookShellProps {
   onCloseBook: () => void;
   onOpenToc: () => void;
   onOpenProfessionalView: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
-  volume: number;
-  onChangeVolume: (v: number) => void;
   reducedMotion: boolean;
   onToggleReducedMotion: () => void;
   isModalOpen: boolean;
@@ -44,10 +38,6 @@ export const BookShell: React.FC<BookShellProps> = ({
   onCloseBook,
   onOpenToc,
   onOpenProfessionalView,
-  soundEnabled,
-  onToggleSound,
-  volume,
-  onChangeVolume,
   reducedMotion,
   onToggleReducedMotion,
   isModalOpen,
@@ -222,31 +212,6 @@ export const BookShell: React.FC<BookShellProps> = ({
             <Briefcase size={15} aria-hidden="true" />
             <span className="topbar-btn__label">Professional View</span>
           </button>
-
-          <div className="topbar-audio-group">
-            <button
-              type="button"
-              className={`topbar-btn ${soundEnabled ? 'is-active' : ''}`}
-              onClick={onToggleSound}
-              aria-pressed={soundEnabled}
-              title={soundEnabled ? 'Mute archive ambience & page audio' : 'Enable archive ambience & page audio'}
-            >
-              {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
-              <span className="topbar-btn__label">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-            </button>
-            {soundEnabled && (
-              <label className="topbar-volume-control" title="Adjust Archive Sound Volume">
-                <span className="sr-only">Volume</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={Math.round(volume * 100)}
-                  onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
-                />
-              </label>
-            )}
-          </div>
 
           <button
             type="button"

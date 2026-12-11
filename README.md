@@ -12,7 +12,6 @@ Designed in a cohesive antique parchment, sepia ink, and engraved gold visual sy
 - **Build Tool:** Vite 8
 - **Animations & Spatial Depth:** GSAP + ScrollTrigger, Framer Motion, CSS 3D perspective transforms, and selective lazy-loaded Three.js / React Three Fiber
 - **Icons & Artwork:** Simple Icons, Lucide React, and custom engraved SVG filigree, seals, and portal archways
-- **Audio:** Opt-in procedural Web Audio API archive soundscape (off by default, with volume control)
 
 ## Features
 

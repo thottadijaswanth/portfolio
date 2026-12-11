@@ -17,7 +17,6 @@ import './MilestonesChapter.css';
 interface MilestonesChapterProps {
   onInspectCertificate: (cert: CertificateRecord, visibleList: CertificateRecord[]) => void;
   reducedMotion?: boolean;
-  onSelectSound?: () => void;
 }
 
 const KEY_MILESTONES = [
@@ -62,7 +61,6 @@ const KEY_MILESTONES = [
 export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
   onInspectCertificate,
   reducedMotion = false,
-  onSelectSound,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const timelineRef = useRef<HTMLOListElement | null>(null);
@@ -275,10 +273,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               role="tab"
               aria-selected={selectedCategory === cat.id}
               className={`cert-filter-btn ${selectedCategory === cat.id ? 'is-active' : ''}`}
-              onClick={() => {
-                onSelectSound?.();
-                setSelectedCategory(cat.id);
-              }}
+              onClick={() => setSelectedCategory(cat.id)}
             >
               {cat.label}
             </button>
@@ -312,10 +307,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
                   <button
                     type="button"
                     className="cert-frame-card__preview"
-                    onClick={() => {
-                      onSelectSound?.();
-                      onInspectCertificate(cert, filteredCertificates);
-                    }}
+                    onClick={() => onInspectCertificate(cert, filteredCertificates)}
                     aria-label={`Inspect certificate: ${cert.title}`}
                   >
                     <img

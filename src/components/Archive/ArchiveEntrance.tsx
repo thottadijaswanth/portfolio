@@ -10,8 +10,6 @@ interface ArchiveEntranceProps {
   onCompleteEntrance: () => void;
   onSkipIntro: () => void;
   onQuickProfessionalView: () => void;
-  onDoorsOpenSound: () => void;
-  onBookOpenSound: () => void;
   reducedMotion: boolean;
 }
 
@@ -58,8 +56,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
   onCompleteEntrance,
   onSkipIntro,
   onQuickProfessionalView,
-  onDoorsOpenSound,
-  onBookOpenSound,
   reducedMotion,
 }) => {
   const [cueIndex, setCueIndex] = useState(0);
@@ -149,7 +145,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
 
         // CUE 1: Doors open slowly & camera glides inside into interior sanctum
         setCueIndex(1);
-        onDoorsOpenSound();
         const tl1 = gsap.timeline();
         activeTlRef.current = tl1;
         tl1
@@ -187,7 +182,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
 
         // CUE 3: Book opens slowly, title & inscription appear, Archivist welcomes visitor
         setCueIndex(3);
-        onBookOpenSound();
         const tl3 = gsap.timeline();
         activeTlRef.current = tl3;
         tl3
@@ -216,9 +210,7 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
       ctx.revert();
     };
   }, [
-    onBookOpenSound,
     onCompleteEntrance,
-    onDoorsOpenSound,
     reducedMotion,
     waitPausable,
     waitUntilUnpaused,

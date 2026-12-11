@@ -70,23 +70,6 @@
   color: var(--gold-bright);
 }
 
-.topbar-audio-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.topbar-volume-control {
-  display: inline-flex;
-  align-items: center;
-  width: 68px;
-}
-
-.topbar-volume-control input {
-  width: 100%;
-  accent-color: var(--gold-bright);
-}
-
 /* === Book Desk & Leather Binding === */
 .book-desk {
   flex: 1;

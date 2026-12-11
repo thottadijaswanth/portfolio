@@ -15,12 +15,10 @@ import './SpellbookChapter.css';
 
 interface SpellbookChapterProps {
   reducedMotion: boolean;
-  onSelectSound?: () => void;
 }
 
 export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
   reducedMotion,
-  onSelectSound,
 }) => {
   const [selectedSchool, setSelectedSchool] = useState<string>(SKILL_SECTIONS[0].id);
   const [pageDir, setPageDir] = useState<1 | -1>(1);
@@ -34,7 +32,6 @@ export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
   const activeSection = SKILL_SECTIONS[currentIdx >= 0 ? currentIdx : 0];
 
   const handleSwitchSchool = (nextId: string) => {
-    onSelectSound?.();
     if (nextId !== 'all' && selectedSchool !== 'all') {
       const nextIdx = SKILL_SECTIONS.findIndex((s) => s.id === nextId);
       setPageDir(nextIdx >= currentIdx ? 1 : -1);
@@ -240,10 +237,7 @@ export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
                           type="button"
                           className={`spell-sigil-tile ${isFocused ? 'is-focused' : ''}`}
                           onMouseEnter={() => setFocusedSkill(item.name)}
-                          onClick={() => {
-                            onSelectSound?.();
-                            setFocusedSkill(item.name);
-                          }}
+                          onClick={() => setFocusedSkill(item.name)}
                           aria-pressed={isFocused}
                         >
                           <span className="spell-sigil-tile__icon">
@@ -334,10 +328,7 @@ export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
                         <button
                           type="button"
                           className={`spell-sigil-tile ${focusedSkill === item.name ? 'is-focused' : ''}`}
-                          onClick={() => {
-                            onSelectSound?.();
-                            setFocusedSkill(item.name);
-                          }}
+                          onClick={() => setFocusedSkill(item.name)}
                         >
                           <span className="spell-sigil-tile__icon">
                             <TechIcon name={item.name} size={20} />

@@ -12,7 +12,6 @@ import { WorldsChapter } from './chapters/Projects/WorldsChapter';
 import { SpellbookChapter } from './chapters/Spellbook/SpellbookChapter';
 import { CHAPTERS } from './data/author';
 import { CERTIFICATE_RECORDS } from './data/certificates';
-import { useArchiveAudio } from './hooks/useArchiveAudio';
 import { CertificateRecord, ChapterId } from './types/portfolio';
 
 type ViewMode = 'entrance' | 'book' | 'professional';
@@ -58,8 +57,6 @@ export const App: React.FC = () => {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  const audio = useArchiveAudio();
-
   useEffect(() => {
     document.documentElement.setAttribute('data-reduced-motion', String(reducedMotion));
   }, [reducedMotion]);
@@ -84,26 +81,23 @@ export const App: React.FC = () => {
       setCurrentChapter(nextChapter);
       setSelectedProjectId(projectId);
       setViewMode('book');
-      audio.playPageTurn();
       window.history.replaceState(null, '', `#${nextChapter}`);
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     },
-    [audio, currentChapter, reducedMotion],
+    [currentChapter, reducedMotion],
   );
 
   const openBookFromEntrance = useCallback(() => {
-    audio.playBookOpen();
     setIsClosingBook(false);
     setViewMode('book');
     setCurrentChapter('author');
     setSelectedProjectId(null);
     window.history.replaceState(null, '', '#author');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [audio]);
+  }, []);
 
   const handleCloseBook = useCallback(() => {
     if (isClosingBook) return;
-    audio.playBookClose();
     setIsClosingBook(true);
     window.setTimeout(
       () => {
@@ -114,40 +108,33 @@ export const App: React.FC = () => {
       },
       reducedMotion ? 80 : 700,
     );
-  }, [audio, isClosingBook, reducedMotion]);
+  }, [isClosingBook, reducedMotion]);
 
   const handleSelectProject = useCallback(
     (projectId: string | null) => {
-      if (projectId) {
-        audio.playPortalChime();
-      } else {
-        audio.playSelectTick();
-      }
       setSelectedProjectId(projectId);
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     },
-    [audio, reducedMotion],
+    [reducedMotion],
   );
 
   const handleOpenCertificateById = useCallback(
     (certId: string) => {
       const found = CERTIFICATE_RECORDS.find((c) => c.id === certId);
       if (found) {
-        audio.playSelectTick();
         setCertificateList(CERTIFICATE_RECORDS);
         setActiveCertificate(found);
       }
     },
-    [audio],
+    [],
   );
 
   const handleInspectCertificate = useCallback(
     (cert: CertificateRecord, visibleList: CertificateRecord[]) => {
-      audio.playSelectTick();
       setCertificateList(visibleList);
       setActiveCertificate(cert);
     },
-    [audio],
+    [],
   );
 
   const isAnyModalOpen = tocOpen || activeCertificate !== null;
@@ -169,8 +156,6 @@ export const App: React.FC = () => {
             setViewMode('professional');
             window.history.replaceState(null, '', '#professional');
           }}
-          onDoorsOpenSound={() => audio.playArchiveDoors()}
-          onBookOpenSound={() => audio.playBookOpen()}
           reducedMotion={reducedMotion}
         />
       )}
@@ -183,20 +168,12 @@ export const App: React.FC = () => {
           onSelectChapter={(chap) => navigateToChapter(chap, null)}
           onBackToEntrance={handleCloseBook}
           onCloseBook={handleCloseBook}
-          onOpenToc={() => {
-            audio.playSelectTick();
-            setTocOpen(true);
-          }}
+          onOpenToc={() => setTocOpen(true)}
           onOpenProfessionalView={() => {
-            audio.playSelectTick();
             setViewMode('professional');
             window.history.replaceState(null, '', '#professional');
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
-          soundEnabled={audio.soundEnabled}
-          onToggleSound={audio.toggleSound}
-          volume={audio.volume}
-          onChangeVolume={audio.setVolume}
           reducedMotion={reducedMotion}
           onToggleReducedMotion={() => setReducedMotion((r) => !r)}
           isModalOpen={isAnyModalOpen}
@@ -208,10 +185,7 @@ export const App: React.FC = () => {
             />
           )}
           {currentChapter === 'spellbook' && (
-            <SpellbookChapter
-              reducedMotion={reducedMotion}
-              onSelectSound={() => audio.playSelectTick()}
-            />
+            <SpellbookChapter reducedMotion={reducedMotion} />
           )}
           {currentChapter === 'worlds' && (
             <WorldsChapter
@@ -224,7 +198,6 @@ export const App: React.FC = () => {
             <MilestonesChapter
               onInspectCertificate={handleInspectCertificate}
               reducedMotion={reducedMotion}
-              onSelectSound={() => audio.playSelectTick()}
             />
           )}
           {currentChapter === 'unwritten' && (
@@ -240,7 +213,6 @@ export const App: React.FC = () => {
       {viewMode === 'professional' && (
         <ProfessionalView
           onReturnToBook={() => {
-            audio.playBookOpen();
             setViewMode('book');
             window.history.replaceState(null, '', `#${currentChapter}`);
             window.scrollTo({ top: 0, behavior: 'auto' });
