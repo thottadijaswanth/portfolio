@@ -4,18 +4,18 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: clamp(1rem, 3vw, 2.25rem);
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2.25rem);
   max-width: 1180px;
   margin: 0 auto;
 }
 
 .archive-entrance__top-actions {
-  position: fixed;
-  top: clamp(0.85rem, 2vw, 1.35rem);
-  right: clamp(0.85rem, 2.5vw, 1.75rem);
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.65rem;
   z-index: 20;
 }
@@ -24,10 +24,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.48rem 0.9rem;
+  padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(200, 150, 62, 0.35);
-  background: rgba(21, 14, 9, 0.8);
+  background: rgba(21, 14, 9, 0.82);
   color: var(--parchment-light);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
@@ -42,70 +42,294 @@
   color: var(--parchment-highlight);
 }
 
-.archive-entrance__stage {
-  display: grid;
-  grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-top: 2.5rem;
+.archive-ghost-btn--skip {
+  border-color: rgba(229, 187, 104, 0.5);
+  color: var(--gold-bright);
 }
 
-/* === Closed Ancient Tome === */
-.closed-tome {
-  position: relative;
+/* === Archivist Whisper Banner === */
+.entrance-archivist-banner {
+  width: min(680px, 100%);
+  text-align: center;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(170deg, rgba(34, 23, 15, 0.84), rgba(16, 10, 6, 0.88));
+  border: 1px solid rgba(200, 150, 62, 0.32);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  z-index: 5;
+}
+
+.entrance-archivist-banner__top {
   display: flex;
+  align-items: center;
   justify-content: center;
-  perspective: 1200px;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
 }
 
-.closed-tome__spine {
-  width: 24px;
-  border-radius: 6px 0 0 6px;
-  background: linear-gradient(90deg, #191009 0%, #3a2415 55%, #1c120b 100%);
-  border: 1px solid rgba(200, 150, 62, 0.35);
-  border-right: none;
-  box-shadow: inset -4px 0 10px rgba(0, 0, 0, 0.65);
+.entrance-archivist-banner__speaker {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
 }
 
-.closed-tome__cover {
+.entrance-archivist-banner__listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 3px;
+  border: 1px solid rgba(200, 150, 62, 0.32);
+  background: transparent;
+  color: var(--parchment-warm);
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.entrance-archivist-banner__listen:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.entrance-archivist-banner__line {
+  margin: 0;
+  font-style: italic;
+  font-size: clamp(1rem, 1.4vw, 1.24rem);
+  color: var(--parchment-highlight);
+}
+
+/* === Cinematic Doors & Tome Stage === */
+.cinematic-stage {
   position: relative;
   width: 100%;
-  max-width: 350px;
-  min-height: 460px;
-  padding: 2.25rem 1.75rem;
-  border-radius: 3px 10px 10px 3px;
+  min-height: clamp(410px, 58dvh, 520px);
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+}
+
+.archive-sanctum-doors {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.sanctum-arch-frame {
+  width: min(360px, 86vw);
+  height: clamp(360px, 50dvh, 450px);
+  border-radius: 180px 180px 8px 8px;
+  border: 2px solid rgba(200, 150, 62, 0.45);
+  box-shadow:
+    inset 0 0 40px rgba(229, 187, 104, 0.16),
+    0 24px 60px rgba(0, 0, 0, 0.75);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  perspective: 1100px;
+  background: radial-gradient(circle at 50% 45%, rgba(229, 187, 104, 0.24), rgba(14, 9, 5, 0.94));
+}
+
+.sanctum-door {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(160deg, #2d1d12 0%, #191009 100%);
+  border: 1px solid rgba(200, 150, 62, 0.36);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.sanctum-door--left {
+  transform-origin: left center;
+}
+
+.sanctum-door--right {
+  transform-origin: right center;
+}
+
+.archive-sanctum-doors.is-open .sanctum-door--left {
+  transform: rotateY(-78deg);
+}
+
+.archive-sanctum-doors.is-open .sanctum-door--right {
+  transform: rotateY(78deg);
+}
+
+.sanctum-door__panel {
+  position: absolute;
+  inset: 14% 12% 10%;
+  border: 1px solid rgba(200, 150, 62, 0.3);
+  border-radius: 90px 90px 4px 4px;
+}
+
+.sanctum-door__ring {
+  position: absolute;
+  top: 54%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-bright);
+  box-shadow: 0 0 12px rgba(229, 187, 104, 0.35);
+}
+
+.sanctum-door--left .sanctum-door__ring {
+  right: 12px;
+}
+
+.sanctum-door--right .sanctum-door__ring {
+  left: 12px;
+}
+
+/* === Central Mysterious Tome === */
+.tome-focal {
+  position: relative;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.tome-focal.is-visible {
+  pointer-events: auto;
+}
+
+.tome-interactive-trigger {
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: center;
+}
+
+.tome-3d-shell {
+  position: relative;
+  width: min(340px, 84vw);
+  min-height: 440px;
+  perspective: 1600px;
+}
+
+.tome-inner-leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 10px 10px 4px;
+  padding: 2rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  color: var(--gold-bright);
-  background:
-    radial-gradient(circle at 50% 38%, rgba(200, 150, 62, 0.14), transparent 65%),
-    linear-gradient(145deg, #332014 0%, #22150d 55%, #170e08 100%);
-  border: 1.5px solid rgba(200, 150, 62, 0.52);
-  box-shadow:
-    16px 24px 55px rgba(0, 0, 0, 0.78),
-    inset 0 0 0 6px rgba(24, 15, 9, 0.85),
-    inset 0 0 0 7px rgba(200, 150, 62, 0.35);
-  transition: transform 0.55s var(--ease-parchment), box-shadow 0.55s var(--ease-parchment);
+  gap: 0.45rem;
+  border: 1.5px solid rgba(98, 71, 48, 0.65);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.8);
 }
 
-.closed-tome:hover .closed-tome__cover {
-  transform: rotateY(-4deg) translateY(-4px);
+.tome-leaf-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  color: var(--ink-sepia);
+  opacity: 0.7;
+}
+
+.tome-leaf-corner--tl { top: 10px; left: 10px; }
+.tome-leaf-corner--br { bottom: 10px; right: 10px; }
+
+.tome-inner-leaf__kicker {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wax-crimson);
+  font-weight: 700;
+}
+
+.tome-inner-leaf__title {
+  margin: 0;
+  font-size: 1.55rem;
+  color: var(--ink-black);
+}
+
+.tome-inner-leaf__inscription {
+  margin: 0.25rem 0 0;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-sepia);
+}
+
+.tome-inner-leaf__author {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tome-inner-leaf__cta {
+  margin-top: 0.8rem;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wax-crimson);
+}
+
+.tome-front-cover {
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  padding: 2rem 1.65rem;
+  border-radius: 4px 10px 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-bright);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(200, 150, 62, 0.16), transparent 65%),
+    linear-gradient(145deg, #352114 0%, #22150d 55%, #160d07 100%);
+  border: 1.5px solid rgba(200, 150, 62, 0.56);
   box-shadow:
-    22px 28px 64px rgba(0, 0, 0, 0.82),
-    0 0 38px rgba(200, 150, 62, 0.16),
-    inset 0 0 0 6px rgba(24, 15, 9, 0.85),
-    inset 0 0 0 7px rgba(229, 187, 104, 0.55);
+    16px 24px 55px rgba(0, 0, 0, 0.82),
+    inset 0 0 0 6px rgba(24, 15, 9, 0.88),
+    inset 0 0 0 7px rgba(200, 150, 62, 0.36);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+}
+
+.tome-interactive-trigger:hover .tome-front-cover {
+  box-shadow:
+    20px 26px 62px rgba(0, 0, 0, 0.86),
+    0 0 36px rgba(229, 187, 104, 0.22),
+    inset 0 0 0 6px rgba(24, 15, 9, 0.88),
+    inset 0 0 0 7px rgba(229, 187, 104, 0.58);
+}
+
+.tome-focal.is-opening .tome-front-cover {
+  transform: rotateY(-142deg);
+}
+
+.tome-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 14px;
+  border-radius: 5px 0 0 5px;
+  background: linear-gradient(90deg, #170e08 0%, #3a2415 65%, #1d120a 100%);
+  border: 1px solid rgba(200, 150, 62, 0.4);
+  border-right: none;
 }
 
 .closed-tome__corner {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   color: var(--gold-antique);
-  opacity: 0.82;
+  opacity: 0.85;
 }
 
 .closed-tome__corner--tl { top: 14px; left: 14px; }
@@ -114,223 +338,81 @@
 .closed-tome__corner--br { bottom: 14px; right: 14px; }
 
 .closed-tome__kicker {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.65rem;
   font-family: var(--font-heading);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--parchment-warm);
 }
 
 .closed-tome__seal {
-  width: 112px;
-  height: 112px;
+  width: 102px;
+  height: 102px;
   color: var(--gold-antique);
-  margin: 0.25rem 0 0.9rem;
+  margin: 0.2rem 0 0.75rem;
 }
 
 .closed-tome__title {
   margin: 0;
-  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.85rem);
   color: var(--gold-bright);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 .closed-tome__divider {
-  margin: 0.75rem 0;
+  margin: 0.65rem 0;
   color: var(--gold-antique);
 }
 
 .closed-tome__inscription {
   margin: 0;
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   color: var(--parchment-light);
 }
 
 .closed-tome__author {
-  margin: 1.5rem 0 0;
+  margin: 1.15rem 0 0;
   font-family: var(--font-heading);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--parchment-aged);
 }
 
-/* === Archivist Dialogue === */
-.archivist-dialogue {
-  position: relative;
-  padding: clamp(1.4rem, 3vw, 2.35rem);
-  border-radius: var(--radius-md);
-  background: linear-gradient(165deg, rgba(35, 24, 16, 0.88), rgba(18, 12, 8, 0.92));
-  border: 1px solid rgba(200, 150, 62, 0.36);
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.62);
-  color: var(--parchment-light);
-}
-
-.archivist-dialogue__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid rgba(200, 150, 62, 0.24);
-}
-
-.archivist-dialogue__speaker {
+.closed-tome__prompt {
+  margin-top: 0.85rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 3px;
+  border: 1px solid rgba(229, 187, 104, 0.45);
+  background: rgba(200, 150, 62, 0.14);
   font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  letter-spacing: 0.2em;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold-bright);
 }
 
-.archivist-dialogue__listen {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.28rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(200, 150, 62, 0.3);
-  background: transparent;
-  color: var(--parchment-warm);
-  font-family: var(--font-heading);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.archivist-dialogue__listen:hover {
-  border-color: var(--gold-bright);
-  color: var(--gold-bright);
-}
-
-.archivist-dialogue__lines {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.archivist-dialogue__line {
+.entrance-sequence-caption {
   margin: 0;
-  font-size: clamp(1.08rem, 1.35vw, 1.32rem);
-  font-style: italic;
-  line-height: 1.55;
-  color: var(--parchment-aged);
-}
-
-.archivist-dialogue__line.is-latest {
-  color: var(--parchment-highlight);
-}
-
-.archivist-dialogue__continue {
-  background: none;
-  border: none;
-  padding: 0;
-  margin-bottom: 1.35rem;
   font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  letter-spacing: 0.1em;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-antique);
-}
-
-.archivist-dialogue__continue:hover {
-  color: var(--gold-bright);
-  text-decoration: underline;
-}
-
-.archivist-dialogue__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem;
-  margin-top: 0.5rem;
-}
-
-.archive-primary-btn,
-.archive-secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.78rem 1.35rem;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: transform var(--duration-fast), box-shadow var(--duration-fast), background-color var(--duration-fast);
-}
-
-.archive-primary-btn {
-  background: linear-gradient(180deg, #dfb15b 0%, #b7812d 100%);
-  color: var(--ink-black);
-  border: 1px solid #f0cb82;
-  font-weight: 600;
-  box-shadow: 0 6px 20px rgba(200, 150, 62, 0.28);
-}
-
-.archive-primary-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(229, 187, 104, 0.38);
-}
-
-.archive-secondary-btn {
-  background: rgba(25, 17, 11, 0.85);
-  color: var(--parchment-highlight);
-  border: 1px solid rgba(200, 150, 62, 0.45);
-}
-
-.archive-secondary-btn:hover {
-  background: rgba(49, 32, 20, 0.92);
-  border-color: var(--gold-bright);
-}
-
-.archivist-dialogue__hint {
-  margin: 1.15rem 0 0;
-  font-size: var(--text-xs);
   color: var(--parchment-aged);
-  opacity: 0.85;
+  text-align: center;
+  min-height: 1.4em;
 }
 
-@media (max-width: 860px) {
-  .archive-entrance__stage {
-    grid-template-columns: 1fr;
-    gap: 1.75rem;
-    padding-top: 3.5rem;
-    padding-bottom: 1.5rem;
-  }
-
-  .closed-tome__cover {
-    min-height: 360px;
-    max-width: 310px;
-    padding: 1.65rem 1.35rem;
+@media (max-width: 520px) {
+  .tome-3d-shell,
+  .tome-front-cover {
+    min-height: 390px;
   }
 
   .closed-tome__seal {
-    width: 86px;
-    height: 86px;
-  }
-}
-
-@media (max-width: 480px) {
-  .archive-entrance__top-actions {
-    position: static;
-    justify-content: flex-end;
-    margin-bottom: 0.75rem;
-  }
-
-  .archive-entrance__stage {
-    padding-top: 0.5rem;
-  }
-
-  .archivist-dialogue__choices {
-    flex-direction: column;
-  }
-
-  .archive-primary-btn,
-  .archive-secondary-btn {
-    width: 100%;
+    width: 82px;
+    height: 82px;
   }
 }

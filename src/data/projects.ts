@@ -73,7 +73,7 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     stack: ['Python', 'Machine Learning', 'NLP', 'React', 'FastAPI', 'Database Integration'],
     liveUrl: 'https://resumeiq-app.onrender.com/',
-    liveLabel: 'Open Live Deployment',
+    liveLabel: 'Live Demo',
     githubUrl: null,
     portalMotif: 'crystal',
     screenshots: [
@@ -106,7 +106,7 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     stack: ['Web Application', 'Form-Driven Generation', 'Live A4 Preview', 'PDF Export'],
     liveUrl: 'https://resumecraft-s4go.onrender.com/',
-    liveLabel: 'Open Live Deployment',
+    liveLabel: 'Live Demo',
     githubUrl: null,
     portalMotif: 'scroll',
     screenshots: [
@@ -134,8 +134,8 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     stack: ['Flutter', 'Dart', 'Google Drive API', 'Android', 'Windows'],
     liveUrl: 'https://github.com/thottadijaswanth/Memoir/releases/tag/v2.0.0',
-    liveLabel: 'View Release (v2.0.0)',
-    githubUrl: 'https://github.com/thottadijaswanth/Memoir/releases/tag/v2.0.0',
+    liveLabel: 'Live Demo (v2.0.0)',
+    githubUrl: null,
     portalMotif: 'vault',
     screenshots: [
       { src: mem1, alt: 'Memoir home dashboard showing recent reflections', caption: 'Home Sanctuary & Recent Reflections' },
@@ -170,7 +170,7 @@ export const PROJECTS: ProjectEntry[] = [
     stack: ['React', 'TypeScript', 'Vite', 'Monaco Editor', 'IndexedDB', 'Dexie'],
     languages: ['C', 'C++', 'Java', 'Python'],
     liveUrl: 'https://compilex.codeeditor.workers.dev/',
-    liveLabel: 'Open Live IDE',
+    liveLabel: 'Live Demo',
     githubUrl: null,
     portalMotif: 'forge',
     screenshots: [
@@ -200,7 +200,7 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     stack: ['Python', 'FastAPI', 'Pandas', 'NumPy', 'SciPy', 'Statsmodels', 'Scikit-learn', 'ReportLab'],
     liveUrl: 'https://datalens-y9zm.onrender.com/',
-    liveLabel: 'Open Live Platform',
+    liveLabel: 'Live Demo',
     githubUrl: null,
     portalMotif: 'prism',
     screenshots: [

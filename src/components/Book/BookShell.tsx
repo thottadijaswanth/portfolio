@@ -14,20 +14,26 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { AUTHOR_PROFILE, CHAPTERS } from '../../data/author';
-import { ChapterId } from '../../types/portfolio';
 import { NarrationState } from '../../hooks/useArchiveAudio';
-import { FiligreeCorner } from '../Illustrations/OrnamentalSvg';
+import { ARCHIVE_EASE, PAGE_TURN_TRANSITION } from '../../motion/archiveMotion';
+import { AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
+import { ChapterId } from '../../types/portfolio';
+import { FloatingBookNav } from '../Navigation/FloatingBookNav';
 import './BookShell.css';
 
 interface BookShellProps {
   currentChapter: ChapterId;
   direction: 1 | -1;
+  isClosingBook: boolean;
   onSelectChapter: (chapter: ChapterId) => void;
   onBackToEntrance: () => void;
+  onCloseBook: () => void;
   onOpenToc: () => void;
   onOpenProfessionalView: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  volume: number;
+  onChangeVolume: (v: number) => void;
   narrationState: NarrationState;
   speechSupported: boolean;
   onSpeakChapterWhisper: (text: string) => void;
@@ -42,12 +48,16 @@ interface BookShellProps {
 export const BookShell: React.FC<BookShellProps> = ({
   currentChapter,
   direction,
+  isClosingBook,
   onSelectChapter,
   onBackToEntrance,
+  onCloseBook,
   onOpenToc,
   onOpenProfessionalView,
   soundEnabled,
   onToggleSound,
+  volume,
+  onChangeVolume,
   narrationState,
   speechSupported,
   onSpeakChapterWhisper,
@@ -65,7 +75,7 @@ export const BookShell: React.FC<BookShellProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isModalOpen) return;
+      if (isModalOpen || isClosingBook) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
         return;
@@ -78,7 +88,7 @@ export const BookShell: React.FC<BookShellProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isModalOpen, nextChapter, prevChapter, onSelectChapter]);
+  }, [isModalOpen, isClosingBook, nextChapter, prevChapter, onSelectChapter]);
 
   const pageVariants = reducedMotion
     ? {
@@ -89,20 +99,23 @@ export const BookShell: React.FC<BookShellProps> = ({
     : {
         initial: (dir: number) => ({
           opacity: 0,
-          rotateY: dir > 0 ? 18 : -18,
-          x: dir > 0 ? 28 : -28,
+          rotateY: dir > 0 ? 22 : -22,
+          x: dir > 0 ? 34 : -34,
+          scale: 0.985,
           transformOrigin: dir > 0 ? 'left center' : 'right center',
         }),
         animate: {
           opacity: 1,
           rotateY: 0,
           x: 0,
+          scale: 1,
           transformOrigin: 'center center',
         },
         exit: (dir: number) => ({
           opacity: 0,
-          rotateY: dir > 0 ? -18 : 18,
-          x: dir > 0 ? -28 : 28,
+          rotateY: dir > 0 ? -22 : 22,
+          x: dir > 0 ? -34 : 34,
+          scale: 0.985,
           transformOrigin: dir > 0 ? 'left center' : 'right center',
         }),
       };
@@ -146,16 +159,30 @@ export const BookShell: React.FC<BookShellProps> = ({
             <span className="topbar-btn__label">Professional View</span>
           </button>
 
-          <button
-            type="button"
-            className={`topbar-btn ${soundEnabled ? 'is-active' : ''}`}
-            onClick={onToggleSound}
-            aria-pressed={soundEnabled}
-            title={soundEnabled ? 'Mute archive ambience & page audio' : 'Enable archive ambience & page audio'}
-          >
-            {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
-            <span className="topbar-btn__label">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-          </button>
+          <div className="topbar-audio-group">
+            <button
+              type="button"
+              className={`topbar-btn ${soundEnabled ? 'is-active' : ''}`}
+              onClick={onToggleSound}
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Mute archive ambience & page audio' : 'Enable archive ambience & page audio'}
+            >
+              {soundEnabled ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+              <span className="topbar-btn__label">{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+            </button>
+            {soundEnabled && (
+              <label className="topbar-volume-control" title="Adjust Archive Sound Volume">
+                <span className="sr-only">Volume</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(volume * 100)}
+                  onChange={(e) => onChangeVolume(Number(e.target.value) / 100)}
+                />
+              </label>
+            )}
+          </div>
 
           <button
             type="button"
@@ -172,8 +199,16 @@ export const BookShell: React.FC<BookShellProps> = ({
 
       {/* Main Dimensional Book */}
       <main className="book-desk">
-        <div className="book-binding">
-          {/* Chapter Ribbon Bookmarks */}
+        <motion.div
+          className={`book-binding ${isClosingBook ? 'is-closing' : ''}`}
+          animate={
+            isClosingBook
+              ? { scale: 0.88, rotateX: 8, opacity: 0.25 }
+              : { scale: 1, rotateX: 0, opacity: 1 }
+          }
+          transition={{ duration: 0.72, ease: ARCHIVE_EASE }}
+        >
+          {/* Animated Chapter Ribbon Bookmarks */}
           <nav className="book-bookmarks" aria-label="Chapter bookmarks">
             {CHAPTERS.map((chap) => {
               const active = chap.id === currentChapter;
@@ -187,6 +222,13 @@ export const BookShell: React.FC<BookShellProps> = ({
                   aria-label={chap.title}
                   title={chap.title}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="active-bookmark-ribbon"
+                      className="bookmark-tab__pill-bg"
+                      transition={{ duration: reducedMotion ? 0.01 : 0.35, ease: ARCHIVE_EASE }}
+                    />
+                  )}
                   <span className="bookmark-tab__roman">{chap.roman}</span>
                   <span className="bookmark-tab__name">
                     {chap.title.replace(/^Chapter [IVX]+ — /, '')}
@@ -208,17 +250,41 @@ export const BookShell: React.FC<BookShellProps> = ({
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                transition={{
-                  duration: reducedMotion ? 0.15 : 0.45,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
+                transition={reducedMotion ? { duration: 0.14 } : PAGE_TURN_TRANSITION}
                 className="book-folio parchment-surface"
                 aria-label={activeMeta.title}
               >
-                <FiligreeCorner position="top-left" className="folio-corner folio-corner--tl" />
-                <FiligreeCorner position="top-right" className="folio-corner folio-corner--tr" />
-                <FiligreeCorner position="bottom-left" className="folio-corner folio-corner--bl" />
-                <FiligreeCorner position="bottom-right" className="folio-corner folio-corner--br" />
+                {/* Animated Page-Curl Shadow Sweep */}
+                {!reducedMotion && (
+                  <motion.div
+                    className="folio-turn-glint"
+                    aria-hidden="true"
+                    initial={{ opacity: 0.4, x: direction > 0 ? '45%' : '-45%' }}
+                    animate={{ opacity: 0, x: '0%' }}
+                    transition={{ duration: 0.58, ease: ARCHIVE_EASE }}
+                  />
+                )}
+
+                <AnimatedFiligreeCorner
+                  position="top-left"
+                  className="folio-corner folio-corner--tl"
+                  reducedMotion={reducedMotion}
+                />
+                <AnimatedFiligreeCorner
+                  position="top-right"
+                  className="folio-corner folio-corner--tr"
+                  reducedMotion={reducedMotion}
+                />
+                <AnimatedFiligreeCorner
+                  position="bottom-left"
+                  className="folio-corner folio-corner--bl"
+                  reducedMotion={reducedMotion}
+                />
+                <AnimatedFiligreeCorner
+                  position="bottom-right"
+                  className="folio-corner folio-corner--br"
+                  reducedMotion={reducedMotion}
+                />
 
                 {/* Running Folio Header */}
                 <div className="folio-running-header">
@@ -326,15 +392,38 @@ export const BookShell: React.FC<BookShellProps> = ({
                         <ChevronRight size={18} aria-hidden="true" />
                       </button>
                     ) : (
-                      <span className="folio-edge-note">Finis · The Unwritten Page</span>
+                      <button
+                        type="button"
+                        className="folio-turn-btn"
+                        onClick={onCloseBook}
+                      >
+                        <span>
+                          <small>Finis</small>
+                          <strong>Close the Tome</strong>
+                        </span>
+                      </button>
                     )}
                   </div>
                 </footer>
               </motion.article>
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
       </main>
+
+      {/* Persistent Floating Book Navigation Compass */}
+      <FloatingBookNav
+        currentChapter={currentChapter}
+        onSelectChapter={onSelectChapter}
+        onOpenToc={onOpenToc}
+        onOpenProfessionalView={onOpenProfessionalView}
+        onCloseBook={onCloseBook}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        volume={volume}
+        onChangeVolume={onChangeVolume}
+        reducedMotion={reducedMotion}
+      />
     </div>
   );
 };

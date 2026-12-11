@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
+  BookOpen,
   Check,
   Code2,
   Copy,
@@ -10,21 +12,27 @@ import {
   Phone,
 } from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
-import { ChapterId } from '../../types/portfolio';
+import { ARCHIVE_EASE, INK_REVEAL_ITEM, STAGGER_CONTAINER } from '../../motion/archiveMotion';
+import { AnimatedEngravedDivider } from '../../motion/MotionPrimitives';
 import {
-  EngravedDivider,
+  AstrolabeSeal,
   GitHubGlyph,
   LinkedInGlyph,
   WaxSealBadge,
 } from '../../components/Illustrations/OrnamentalSvg';
+import { ChapterId } from '../../types/portfolio';
 import './UnwrittenChapter.css';
 
 interface UnwrittenChapterProps {
   onJumpToChapter: (chapter: ChapterId) => void;
+  onCloseBook: () => void;
+  reducedMotion?: boolean;
 }
 
 export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
   onJumpToChapter,
+  onCloseBook,
+  reducedMotion = false,
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -34,41 +42,56 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Fallback if clipboard is unavailable
       window.location.href = `mailto:${AUTHOR_PROFILE.email}`;
     }
   };
 
   return (
-    <div className="unwritten-chapter">
+    <motion.div
+      className="unwritten-chapter"
+      variants={reducedMotion ? undefined : STAGGER_CONTAINER}
+      initial={reducedMotion ? false : 'hidden'}
+      animate="visible"
+    >
       <header className="chapter-banner">
         <p className="manuscript-caption">Chapter V</p>
         <h1 className="chapter-banner__title manuscript-display">
           The Unwritten Chapter
         </h1>
         <p className="chapter-banner__subtitle">“Let&apos;s Build Something Together”</p>
-        <EngravedDivider width="min(340px, 85%)" />
+        <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
 
-      <div className="unwritten-closing-plate">
-        <WaxSealBadge label="TJ" className="unwritten-closing-plate__seal" />
+      <motion.div className="unwritten-closing-plate" variants={INK_REVEAL_ITEM}>
+        <div className="unwritten-seal-cluster">
+          <AstrolabeSeal className={`unwritten-astrolabe ${reducedMotion ? '' : 'is-spinning'}`} />
+          <motion.div
+            className="unwritten-wax-wrap"
+            initial={reducedMotion ? false : { scale: 0.78, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.55, delay: 0.15, ease: ARCHIVE_EASE }}
+          >
+            <WaxSealBadge label="TJ" className="unwritten-closing-plate__seal" />
+          </motion.div>
+        </div>
+
         <p className="unwritten-closing-plate__message">
           “{AUTHOR_PROFILE.closingMessage}”
         </p>
         <p className="unwritten-closing-plate__inscription">
           “{AUTHOR_PROFILE.finalInscription}”
         </p>
-      </div>
+      </motion.div>
 
       {/* Primary Contact & Resume Actions */}
-      <div className="contact-ledger">
+      <motion.div className="contact-ledger" variants={INK_REVEAL_ITEM}>
         <section aria-labelledby="direct-dispatch-heading" className="contact-card">
           <h2 id="direct-dispatch-heading" className="contact-card__title manuscript-heading">
             Direct Dispatch
           </h2>
 
           <div className="contact-items">
-            <div className="contact-row">
+            <div className="contact-row contact-row--interactive">
               <Mail size={18} aria-hidden="true" className="contact-row__icon" />
               <div className="contact-row__body">
                 <span className="contact-row__label">Electronic Mail</span>
@@ -87,7 +110,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
               </button>
             </div>
 
-            <div className="contact-row">
+            <div className="contact-row contact-row--interactive">
               <Phone size={18} aria-hidden="true" className="contact-row__icon" />
               <div className="contact-row__body">
                 <span className="contact-row__label">Telephone</span>
@@ -129,7 +152,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile"
+                className="profile-link-tile manuscript-hover-gold"
               >
                 <GitHubGlyph size={19} />
                 <div>
@@ -145,7 +168,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile"
+                className="profile-link-tile manuscript-hover-gold"
               >
                 <LinkedInGlyph size={19} />
                 <div>
@@ -161,7 +184,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile"
+                className="profile-link-tile manuscript-hover-gold"
               >
                 <Code2 size={19} aria-hidden="true" />
                 <div>
@@ -177,7 +200,7 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
                 href={AUTHOR_PROFILE.links.geeksforgeeks}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="profile-link-tile"
+                className="profile-link-tile manuscript-hover-gold"
               >
                 <Code2 size={19} aria-hidden="true" />
                 <div>
@@ -189,9 +212,9 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
             </li>
           </ul>
         </section>
-      </div>
+      </motion.div>
 
-      <div className="unwritten-return-bar">
+      <motion.div className="unwritten-return-bar" variants={INK_REVEAL_ITEM}>
         <button
           type="button"
           className="unwritten-return-btn"
@@ -206,7 +229,15 @@ export const UnwrittenChapter: React.FC<UnwrittenChapterProps> = ({
         >
           Revisit the Project Portals
         </button>
-      </div>
-    </div>
+        <button
+          type="button"
+          className="unwritten-return-btn unwritten-return-btn--close"
+          onClick={onCloseBook}
+        >
+          <BookOpen size={15} aria-hidden="true" />
+          <span>Close The Unwritten Story</span>
+        </button>
+      </motion.div>
+    </motion.div>
   );
 };

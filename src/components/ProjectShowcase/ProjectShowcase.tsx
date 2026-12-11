@@ -5,12 +5,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FolderGit2,
   Maximize2,
   X,
 } from 'lucide-react';
+import { ARCHIVE_EASE } from '../../motion/archiveMotion';
+import { AnimatedEngravedDivider, AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
 import { ProjectEntry } from '../../types/portfolio';
-import { EngravedDivider, FiligreeCorner, PortalArchway } from '../Illustrations/OrnamentalSvg';
+import { PortalArchway } from '../Illustrations/OrnamentalSvg';
+import { TechIcon } from '../Illustrations/TechIcons';
 import './ProjectShowcase.css';
 
 interface ProjectShowcaseProps {
@@ -56,10 +58,10 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
   return (
     <motion.div
-      className="project-showcase"
-      initial={reducedMotion ? false : { opacity: 0, scale: 0.985 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={`project-showcase project-showcase--${project.portalMotif}`}
+      initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.44, ease: ARCHIVE_EASE }}
     >
       {/* Top Return & Portal Switcher Bar */}
       <div className="project-showcase__nav">
@@ -95,8 +97,8 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
           <h2 className="project-hero__title manuscript-display">{project.name}</h2>
           <p className="project-hero__tagline">{project.tagline}</p>
 
-          <div className="project-hero__actions">
-            {project.liveUrl ? (
+          {project.liveUrl && (
+            <div className="project-hero__actions">
               <a
                 href={project.liveUrl}
                 target="_blank"
@@ -104,54 +106,32 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 className="project-action-primary"
               >
                 <ExternalLink size={16} aria-hidden="true" />
-                <span>{project.liveLabel || 'Live Demonstration'}</span>
+                <span>{project.liveLabel || 'Live Demo'}</span>
               </a>
-            ) : (
-              <span className="project-action-pending">Live Link Forthcoming</span>
-            )}
-
-            {project.githubUrl ? (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-action-secondary"
-              >
-                <FolderGit2 size={16} aria-hidden="true" />
-                <span>GitHub Release / Source</span>
-              </a>
-            ) : (
-              <span
-                className="project-action-pending"
-                title="Repository URL placeholder in src/data/projects.ts"
-              >
-                <FolderGit2 size={15} aria-hidden="true" />
-                <span>GitHub Link Pending</span>
-              </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <EngravedDivider width="100%" />
+      <AnimatedEngravedDivider width="100%" reducedMotion={reducedMotion} />
 
       {/* Technical Narrative Grid */}
       <div className="project-narrative-grid">
-        <article className="project-folio-card">
+        <article className="project-folio-card manuscript-hover-gold">
           <h3 className="project-folio-card__heading manuscript-heading">Overview</h3>
           <p>{project.overview}</p>
         </article>
-        <article className="project-folio-card">
+        <article className="project-folio-card manuscript-hover-gold">
           <h3 className="project-folio-card__heading manuscript-heading">The Problem</h3>
           <p>{project.problem}</p>
         </article>
-        <article className="project-folio-card">
+        <article className="project-folio-card manuscript-hover-gold">
           <h3 className="project-folio-card__heading manuscript-heading">The Solution</h3>
           <p>{project.solution}</p>
         </article>
       </div>
 
-      {/* Features & Stack */}
+      {/* Features & Stack with Authentic Tech Icons */}
       <div className="project-specs-grid">
         <section className="project-folio-card">
           <h3 className="project-folio-card__heading manuscript-heading">Key Capabilities</h3>
@@ -169,7 +149,8 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
           <ul className="project-stack-list">
             {project.stack.map((tech) => (
               <li key={tech} className="project-stack-chip">
-                {tech}
+                <TechIcon name={tech} size={14} className="project-stack-chip__icon" />
+                <span>{tech}</span>
               </li>
             ))}
           </ul>
@@ -182,7 +163,8 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               <ul className="project-stack-list">
                 {project.languages.map((lang) => (
                   <li key={lang} className="project-stack-chip project-stack-chip--wax">
-                    {lang}
+                    <TechIcon name={lang} size={14} className="project-stack-chip__icon" />
+                    <span>{lang}</span>
                   </li>
                 ))}
               </ul>
@@ -213,10 +195,26 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
         </div>
 
         <div className="project-gallery__stage">
-          <FiligreeCorner position="top-left" className="gallery-corner gallery-corner--tl" />
-          <FiligreeCorner position="top-right" className="gallery-corner gallery-corner--tr" />
-          <FiligreeCorner position="bottom-left" className="gallery-corner gallery-corner--bl" />
-          <FiligreeCorner position="bottom-right" className="gallery-corner gallery-corner--br" />
+          <AnimatedFiligreeCorner
+            position="top-left"
+            className="gallery-corner gallery-corner--tl"
+            reducedMotion={reducedMotion}
+          />
+          <AnimatedFiligreeCorner
+            position="top-right"
+            className="gallery-corner gallery-corner--tr"
+            reducedMotion={reducedMotion}
+          />
+          <AnimatedFiligreeCorner
+            position="bottom-left"
+            className="gallery-corner gallery-corner--bl"
+            reducedMotion={reducedMotion}
+          />
+          <AnimatedFiligreeCorner
+            position="bottom-right"
+            className="gallery-corner gallery-corner--br"
+            reducedMotion={reducedMotion}
+          />
 
           <button
             type="button"

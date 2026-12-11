@@ -120,6 +120,22 @@ a {
   background: rgba(124, 86, 42, 0.72);
 }
 
+/* === Subtle Golden Manuscript Microinteractions === */
+.manuscript-hover-gold {
+  transition: transform var(--duration-fast) var(--ease-parchment), border-color var(--duration-fast), box-shadow var(--duration-fast), background-color var(--duration-fast);
+}
+
+.manuscript-hover-gold:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-burnished);
+  box-shadow: 0 6px 18px rgba(157, 111, 40, 0.16);
+}
+
+.parchment-plate-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
 /* === Screen Reader Only === */
 .sr-only {
   position: absolute;

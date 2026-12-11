@@ -211,13 +211,21 @@
 }
 
 .project-stack-chip {
-  padding: 0.28rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.3rem 0.68rem;
   border-radius: 3px;
   border: 1px solid rgba(98, 71, 48, 0.42);
   background: rgba(255, 248, 230, 0.72);
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--ink-black);
+}
+
+.project-stack-chip__icon {
+  flex-shrink: 0;
+  color: var(--ink-deep);
 }
 
 .project-stack-chip--wax {

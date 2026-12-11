@@ -64,10 +64,55 @@
 }
 
 .portal-gateway__arch {
+  position: relative;
   width: 132px;
   margin: 0.45rem 0 0.55rem;
   color: var(--gold-antique);
   transition: color 0.3s, transform 0.35s var(--ease-parchment);
+}
+
+.portal-gateway__aura {
+  position: absolute;
+  inset: 18% 12% 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 187, 104, 0.24) 0%, transparent 72%);
+  opacity: 0.35;
+  transition: opacity 0.35s, transform 0.35s;
+  pointer-events: none;
+}
+
+.portal-gateway--vault .portal-gateway__aura {
+  background: radial-gradient(circle, rgba(164, 52, 42, 0.3) 0%, transparent 72%);
+}
+
+.portal-gateway--prism .portal-gateway__aura {
+  background: radial-gradient(circle, rgba(92, 148, 122, 0.28) 0%, transparent 72%);
+}
+
+.portal-gateway.is-awakened .portal-gateway__aura,
+.portal-gateway:hover .portal-gateway__aura {
+  opacity: 0.95;
+  transform: scale(1.12);
+}
+
+.portal-spin-slow {
+  transform-origin: 90px 112px;
+  animation: portalOrbit 26s linear infinite;
+}
+
+.portal-spin-reverse {
+  transform-origin: 90px 112px;
+  animation: portalOrbitReverse 32s linear infinite;
+}
+
+@keyframes portalOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes portalOrbitReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
 .portal-gateway:hover .portal-gateway__arch {
@@ -111,6 +156,9 @@
 }
 
 .portal-gateway__rune {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
   padding: 0.16rem 0.46rem;
   border-radius: 3px;
   border: 1px solid rgba(200, 150, 62, 0.32);

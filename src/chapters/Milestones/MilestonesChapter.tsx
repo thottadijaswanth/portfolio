@@ -1,13 +1,22 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Code2, ExternalLink, Eye, ScrollText } from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { CERTIFICATE_CATEGORIES, CERTIFICATE_RECORDS } from '../../data/certificates';
+import { ARCHIVE_EASE } from '../../motion/archiveMotion';
+import {
+  AnimatedEngravedDivider,
+  AnimatedFiligreeCorner,
+  InkReveal,
+  ParchmentPlate,
+} from '../../motion/MotionPrimitives';
 import { CertificateRecord } from '../../types/portfolio';
-import { EngravedDivider, FiligreeCorner } from '../../components/Illustrations/OrnamentalSvg';
 import './MilestonesChapter.css';
 
 interface MilestonesChapterProps {
   onInspectCertificate: (cert: CertificateRecord, visibleList: CertificateRecord[]) => void;
+  reducedMotion?: boolean;
+  onSelectSound?: () => void;
 }
 
 const KEY_MILESTONES = [
@@ -45,6 +54,8 @@ const KEY_MILESTONES = [
 
 export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
   onInspectCertificate,
+  reducedMotion = false,
+  onSelectSound,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
@@ -59,7 +70,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
         <p className="manuscript-caption">Chapter IV</p>
         <h1 className="chapter-banner__title manuscript-display">The Milestones</h1>
         <p className="chapter-banner__subtitle">“Recognition Along the Journey”</p>
-        <EngravedDivider width="min(340px, 85%)" />
+        <AnimatedEngravedDivider width="min(340px, 85%)" reducedMotion={reducedMotion} />
       </header>
 
       {/* Chronological Ledger + Coding Profiles */}
@@ -72,12 +83,14 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
             </h2>
           </div>
           <ol className="milestones-timeline">
-            {KEY_MILESTONES.map((item) => (
-              <li key={item.title} className="milestones-timeline__item">
-                <span className="milestones-timeline__date">{item.date}</span>
-                <strong className="milestones-timeline__title">{item.title}</strong>
-                <p className="milestones-timeline__detail">{item.detail}</p>
-              </li>
+            {KEY_MILESTONES.map((item, idx) => (
+              <InkReveal key={item.title} delay={idx * 0.055} reducedMotion={reducedMotion}>
+                <li className="milestones-timeline__item">
+                  <span className="milestones-timeline__date">{item.date}</span>
+                  <strong className="milestones-timeline__title">{item.title}</strong>
+                  <p className="milestones-timeline__detail">{item.detail}</p>
+                </li>
+              </InkReveal>
             ))}
           </ol>
         </section>
@@ -98,7 +111,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               href={AUTHOR_PROFILE.links.leetcode}
               target="_blank"
               rel="noopener noreferrer"
-              className="coding-profile-card"
+              className="coding-profile-card manuscript-hover-gold"
             >
               <div>
                 <span className="coding-profile-card__name">LeetCode</span>
@@ -111,7 +124,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               href={AUTHOR_PROFILE.links.geeksforgeeks}
               target="_blank"
               rel="noopener noreferrer"
-              className="coding-profile-card"
+              className="coding-profile-card manuscript-hover-gold"
             >
               <div>
                 <span className="coding-profile-card__name">GeeksforGeeks</span>
@@ -123,7 +136,7 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
         </aside>
       </div>
 
-      <EngravedDivider width="100%" />
+      <AnimatedEngravedDivider width="100%" reducedMotion={reducedMotion} />
 
       {/* Archived Certificate Vault */}
       <section aria-labelledby="vault-heading" className="certificate-vault">
@@ -147,49 +160,85 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               role="tab"
               aria-selected={selectedCategory === cat.id}
               className={`cert-filter-btn ${selectedCategory === cat.id ? 'is-active' : ''}`}
-              onClick={() => setSelectedCategory(cat.id)}
+              onClick={() => {
+                onSelectSound?.();
+                setSelectedCategory(cat.id);
+              }}
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        <div className="certificate-grid">
-          {filteredCertificates.map((cert) => (
-            <article key={cert.id} className="cert-frame-card">
-              <FiligreeCorner position="top-left" className="cert-frame-card__corner cert-frame-card__corner--tl" />
-              <FiligreeCorner position="bottom-right" className="cert-frame-card__corner cert-frame-card__corner--br" />
-
-              <button
-                type="button"
-                className="cert-frame-card__preview"
-                onClick={() => onInspectCertificate(cert, filteredCertificates)}
-                aria-label={`Inspect certificate: ${cert.title}`}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={selectedCategory}
+            className="certificate-grid"
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: ARCHIVE_EASE }}
+          >
+            {filteredCertificates.map((cert, idx) => (
+              <motion.div
+                key={cert.id}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.32,
+                  delay: Math.min(idx * 0.035, 0.35),
+                  ease: ARCHIVE_EASE,
+                }}
               >
-                <img
-                  src={cert.imageSrc}
-                  alt={cert.title}
-                  loading="lazy"
-                  className="cert-frame-card__img"
-                />
-                <span className="cert-frame-card__hover">
-                  <Eye size={15} aria-hidden="true" />
-                  <span>Inspect Record</span>
-                </span>
-              </button>
+                <ParchmentPlate reducedMotion={reducedMotion} maxTilt={3.2}>
+                  <article className="cert-frame-card manuscript-hover-gold">
+                    <AnimatedFiligreeCorner
+                      position="top-left"
+                      className="cert-frame-card__corner cert-frame-card__corner--tl"
+                      reducedMotion={reducedMotion}
+                    />
+                    <AnimatedFiligreeCorner
+                      position="bottom-right"
+                      className="cert-frame-card__corner cert-frame-card__corner--br"
+                      reducedMotion={reducedMotion}
+                    />
 
-              <div className="cert-frame-card__body">
-                <div className="cert-frame-card__meta">
-                  <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
-                  {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
-                </div>
-                <h3 className="cert-frame-card__title">{cert.title}</h3>
-                <p className="cert-frame-card__issuer">{cert.issuer}</p>
-                <p className="cert-frame-card__date">{cert.date}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+                    <button
+                      type="button"
+                      className="cert-frame-card__preview"
+                      onClick={() => {
+                        onSelectSound?.();
+                        onInspectCertificate(cert, filteredCertificates);
+                      }}
+                      aria-label={`Inspect certificate: ${cert.title}`}
+                    >
+                      <img
+                        src={cert.imageSrc}
+                        alt={cert.title}
+                        loading="lazy"
+                        className="cert-frame-card__img"
+                      />
+                      <span className="cert-frame-card__hover">
+                        <Eye size={15} aria-hidden="true" />
+                        <span>Inspect Record</span>
+                      </span>
+                    </button>
+
+                    <div className="cert-frame-card__body">
+                      <div className="cert-frame-card__meta">
+                        <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
+                        {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
+                      </div>
+                      <h3 className="cert-frame-card__title">{cert.title}</h3>
+                      <p className="cert-frame-card__issuer">{cert.issuer}</p>
+                      <p className="cert-frame-card__date">{cert.date}</p>
+                    </div>
+                  </article>
+                </ParchmentPlate>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </section>
     </div>
   );

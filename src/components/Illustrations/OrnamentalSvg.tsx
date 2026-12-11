@@ -204,21 +204,22 @@ export const PortalArchway: React.FC<{
 
       {/* Center Engraved Portal Motif */}
       {motif === 'crystal' && (
-        <g>
-          <circle cx="90" cy="112" r="36" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.45" />
+        <g className="portal-motif portal-motif--crystal">
+          <circle cx="90" cy="112" r="42" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.4" strokeDasharray="4 4" className="portal-spin-slow" />
+          <circle cx="90" cy="112" r="32" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.55" />
           <path
             d="M90 66 L114 96 L104 148 L76 148 L66 96 Z"
             stroke="currentColor"
             strokeWidth="1.5"
             fill="currentColor"
-            fillOpacity="0.14"
+            fillOpacity="0.16"
           />
           <path d="M90 66 V148 M66 96 H114 M76 148 L90 96 L104 148" stroke="currentColor" strokeWidth="0.9" />
         </g>
       )}
       {motif === 'scroll' && (
-        <g>
-          <circle cx="90" cy="112" r="36" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.45" />
+        <g className="portal-motif portal-motif--scroll">
+          <circle cx="90" cy="112" r="40" stroke="currentColor" strokeWidth="0.85" strokeOpacity="0.42" strokeDasharray="2 5" className="portal-spin-reverse" />
           <rect
             x="64"
             y="78"
@@ -228,48 +229,51 @@ export const PortalArchway: React.FC<{
             stroke="currentColor"
             strokeWidth="1.5"
             fill="currentColor"
-            fillOpacity="0.12"
+            fillOpacity="0.14"
           />
           <line x1="74" y1="94" x2="106" y2="94" stroke="currentColor" strokeWidth="1.2" />
           <line x1="74" y1="106" x2="106" y2="106" stroke="currentColor" strokeWidth="1.2" />
           <line x1="74" y1="118" x2="98" y2="118" stroke="currentColor" strokeWidth="1.2" />
-          <circle cx="102" cy="132" r="6" stroke="currentColor" strokeWidth="1.2" fill="currentColor" fillOpacity="0.25" />
+          <circle cx="102" cy="132" r="6.5" stroke="currentColor" strokeWidth="1.2" fill="#7c231c" fillOpacity="0.7" />
         </g>
       )}
       {motif === 'vault' && (
-        <g>
-          <circle cx="90" cy="112" r="38" stroke="currentColor" strokeWidth="1.4" fill="currentColor" fillOpacity="0.1" />
-          <circle cx="90" cy="112" r="24" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+        <g className="portal-motif portal-motif--vault">
+          <circle cx="90" cy="112" r="40" stroke="currentColor" strokeWidth="1.2" strokeDasharray="6 3" className="portal-spin-slow" />
+          <circle cx="90" cy="112" r="32" stroke="currentColor" strokeWidth="1.4" fill="currentColor" fillOpacity="0.12" />
+          <circle cx="90" cy="112" r="22" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" className="portal-spin-reverse" />
           <path
             d="M90 95 C96 95 100 100 100 106 C100 111 96 115 92 116 L94 130 H86 L88 116 C84 115 80 111 80 106 C80 100 84 95 90 95 Z"
             stroke="currentColor"
             strokeWidth="1.3"
             fill="currentColor"
-            fillOpacity="0.24"
+            fillOpacity="0.28"
           />
         </g>
       )}
       {motif === 'forge' && (
-        <g>
-          <circle cx="90" cy="112" r="36" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.45" />
+        <g className="portal-motif portal-motif--forge">
+          <circle cx="90" cy="112" r="39" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.5" strokeDasharray="8 4" className="portal-spin-slow" />
           <path
             d="M66 94 L54 112 L66 130 M114 94 L126 112 L114 130 M96 86 L84 138"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.1"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <circle cx="90" cy="70" r="2.2" fill="currentColor" />
+          <circle cx="90" cy="154" r="2.2" fill="currentColor" />
         </g>
       )}
       {motif === 'prism' && (
-        <g>
-          <circle cx="90" cy="112" r="36" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.45" />
+        <g className="portal-motif portal-motif--prism">
+          <circle cx="90" cy="112" r="39" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.45" className="portal-spin-reverse" strokeDasharray="3 5" />
           <path
             d="M90 72 L124 136 H56 Z"
             stroke="currentColor"
             strokeWidth="1.5"
             fill="currentColor"
-            fillOpacity="0.14"
+            fillOpacity="0.16"
           />
           <path d="M90 72 L98 136 M48 114 L74 106 M108 106 L134 118 M104 114 L132 132" stroke="currentColor" strokeWidth="1" />
         </g>

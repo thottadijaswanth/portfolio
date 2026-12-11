@@ -70,6 +70,23 @@
   color: var(--gold-bright);
 }
 
+.topbar-audio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.topbar-volume-control {
+  display: inline-flex;
+  align-items: center;
+  width: 68px;
+}
+
+.topbar-volume-control input {
+  width: 100%;
+  accent-color: var(--gold-bright);
+}
+
 /* === Book Desk & Leather Binding === */
 .book-desk {
   flex: 1;
@@ -97,6 +114,8 @@
 }
 
 .bookmark-tab {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -110,7 +129,7 @@
   font-size: 0.76rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transition: transform var(--duration-fast), background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+  transition: transform var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
 }
 
 .bookmark-tab:hover {
@@ -119,12 +138,24 @@
 }
 
 .bookmark-tab.is-active {
-  background: linear-gradient(180deg, #ecd099 0%, #dab16c 100%);
   color: var(--ink-black);
   border-color: var(--parchment-highlight);
   font-weight: 700;
   transform: translateY(2px);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.bookmark-tab__pill-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #ecd099 0%, #dab16c 100%);
+}
+
+.bookmark-tab__roman,
+.bookmark-tab__name {
+  position: relative;
+  z-index: 1;
 }
 
 .bookmark-tab__roman {
@@ -167,6 +198,21 @@
   display: flex;
   flex-direction: column;
   backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.folio-turn-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 240, 198, 0.32) 45%,
+    rgba(72, 43, 14, 0.16) 55%,
+    transparent 100%
+  );
 }
 
 .folio-corner {

@@ -1,0 +1,232 @@
+import React, { useCallback, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ARCHIVE_EASE, INK_EASE } from './archiveMotion';
+
+interface InkRevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+  reducedMotion?: boolean;
+}
+
+export const InkReveal: React.FC<InkRevealProps> = ({
+  children,
+  delay = 0,
+  className = '',
+  reducedMotion = false,
+}) => {
+  if (reducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay, ease: ARCHIVE_EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+interface AnimatedDividerProps {
+  className?: string;
+  width?: string;
+  reducedMotion?: boolean;
+}
+
+export const AnimatedEngravedDivider: React.FC<AnimatedDividerProps> = ({
+  className = '',
+  width = '100%',
+  reducedMotion = false,
+}) => (
+  <svg
+    viewBox="0 0 420 24"
+    fill="none"
+    aria-hidden="true"
+    className={className}
+    style={{ width, height: '24px' }}
+    preserveAspectRatio="xMidYMid meet"
+  >
+    <motion.line
+      x1="180"
+      y1="12"
+      x2="8"
+      y2="12"
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeOpacity="0.58"
+      initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 1 }}
+      transition={{ duration: 0.75, ease: INK_EASE }}
+    />
+    <motion.line
+      x1="240"
+      y1="12"
+      x2="412"
+      y2="12"
+      stroke="currentColor"
+      strokeWidth="1"
+      strokeOpacity="0.58"
+      initial={reducedMotion ? false : { pathLength: 0, opacity: 0 }}
+      animate={{ pathLength: 1, opacity: 1 }}
+      transition={{ duration: 0.75, ease: INK_EASE }}
+    />
+    <motion.line
+      x1="172"
+      y1="15"
+      x2="48"
+      y2="15"
+      stroke="currentColor"
+      strokeWidth="0.6"
+      strokeOpacity="0.35"
+      initial={reducedMotion ? false : { pathLength: 0 }}
+      animate={{ pathLength: 1 }}
+      transition={{ duration: 0.85, delay: 0.1, ease: INK_EASE }}
+    />
+    <motion.line
+      x1="248"
+      y1="15"
+      x2="372"
+      y2="15"
+      stroke="currentColor"
+      strokeWidth="0.6"
+      strokeOpacity="0.35"
+      initial={reducedMotion ? false : { pathLength: 0 }}
+      animate={{ pathLength: 1 }}
+      transition={{ duration: 0.85, delay: 0.1, ease: INK_EASE }}
+    />
+    <circle cx="192" cy="12" r="2" fill="currentColor" fillOpacity="0.65" />
+    <circle cx="228" cy="12" r="2" fill="currentColor" fillOpacity="0.65" />
+    <motion.path
+      d="M210 2 L213 9 L220 12 L213 15 L210 22 L207 15 L200 12 L207 9 Z"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      fill="currentColor"
+      fillOpacity="0.22"
+      initial={reducedMotion ? false : { scale: 0.5, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.45, ease: ARCHIVE_EASE }}
+      style={{ transformOrigin: '210px 12px' }}
+    />
+    <circle cx="210" cy="12" r="1.8" fill="currentColor" />
+  </svg>
+);
+
+export const AnimatedFiligreeCorner: React.FC<{
+  position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  className?: string;
+  reducedMotion?: boolean;
+}> = ({ position, className = '', reducedMotion = false }) => {
+  const transforms = {
+    'top-left': 'scale(1, 1)',
+    'top-right': 'scale(-1, 1)',
+    'bottom-left': 'scale(1, -1)',
+    'bottom-right': 'scale(-1, -1)',
+  };
+
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={{ transform: transforms[position] }}
+    >
+      <motion.path
+        d="M4 58 L4 14 C4 8 8 4 14 4 L58 4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        initial={reducedMotion ? false : { pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.85, ease: INK_EASE }}
+      />
+      <motion.path
+        d="M9 48 L9 17 C9 12.5 12.5 9 17 9 L48 9"
+        stroke="currentColor"
+        strokeWidth="0.75"
+        strokeOpacity="0.65"
+        initial={reducedMotion ? false : { pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.9, delay: 0.12, ease: INK_EASE }}
+      />
+      <path
+        d="M14 14 C18 22 24 22 26 17 C28 13 22 10 19 14"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 14 C22 18 22 24 17 26 C13 28 10 22 14 19"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <circle cx="11" cy="11" r="2.2" fill="currentColor" />
+    </svg>
+  );
+};
+
+interface ParchmentPlateProps {
+  children: React.ReactNode;
+  className?: string;
+  reducedMotion?: boolean;
+  maxTilt?: number;
+}
+
+/**
+ * Subtle pointer-reactive depth card for portraits, featured honors, and portals.
+ * Uses only CSS transform to remain smooth on integrated graphics.
+ */
+export const ParchmentPlate: React.FC<ParchmentPlateProps> = ({
+  children,
+  className = '',
+  reducedMotion = false,
+  maxTilt = 4,
+}) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const handleMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (reducedMotion || e.pointerType !== 'mouse' || !ref.current) return;
+      const rect = ref.current.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const ry = (px - 0.5) * maxTilt * 2;
+      const rx = (0.5 - py) * maxTilt * 2;
+      setTilt({ rx, ry, gx: px * 100, gy: py * 100, active: true });
+    },
+    [maxTilt, reducedMotion],
+  );
+
+  const handleLeave = useCallback(() => {
+    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`parchment-plate-tilt ${className}`}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      style={
+        reducedMotion
+          ? undefined
+          : {
+              transform: `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
+              transition: tilt.active
+                ? 'transform 120ms ease-out'
+                : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)',
+              '--glint-x': `${tilt.gx.toFixed(1)}%`,
+              '--glint-y': `${tilt.gy.toFixed(1)}%`,
+            } as React.CSSProperties
+      }
+    >
+      {children}
+    </div>
+  );
+};

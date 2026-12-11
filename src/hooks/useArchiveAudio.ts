@@ -6,6 +6,7 @@ export type NarrationState = 'idle' | 'speaking' | 'paused';
 export function useArchiveAudio() {
   // Sound & narration are strictly OFF by default
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [volume, setVolumeState] = useState(0.55);
   const [narrationEnabled, setNarrationEnabled] = useState(false);
   const [narrationState, setNarrationState] = useState<NarrationState>('idle');
   const [activeNarrationText, setActiveNarrationText] = useState<string | null>(null);
@@ -19,6 +20,12 @@ export function useArchiveAudio() {
       soundEngine.setEnabled(next);
       return next;
     });
+  }, []);
+
+  const setVolume = useCallback((next: number) => {
+    const clamped = Math.min(1, Math.max(0, next));
+    setVolumeState(clamped);
+    soundEngine.setVolume(clamped);
   }, []);
 
   const stopNarration = useCallback(() => {
@@ -50,12 +57,13 @@ export function useArchiveAudio() {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 0.94;
       utterance.pitch = 0.92;
-      utterance.volume = 0.85;
+      utterance.volume = Math.min(1, volume + 0.25);
 
       const voices = window.speechSynthesis.getVoices();
       const preferred =
-        voices.find((v) => /en/i.test(v.lang) && /(natural|daniel|george|oliver|google uk)/i.test(v.name)) ||
-        voices.find((v) => /en/i.test(v.lang));
+        voices.find(
+          (v) => /en/i.test(v.lang) && /(natural|daniel|george|oliver|google uk)/i.test(v.name),
+        ) || voices.find((v) => /en/i.test(v.lang));
       if (preferred) {
         utterance.voice = preferred;
       }
@@ -75,7 +83,7 @@ export function useArchiveAudio() {
 
       window.speechSynthesis.speak(utterance);
     },
-    [narrationEnabled, speechSupported],
+    [narrationEnabled, speechSupported, volume],
   );
 
   const pauseOrResumeNarration = useCallback(() => {
@@ -101,6 +109,8 @@ export function useArchiveAudio() {
   return {
     soundEnabled,
     toggleSound,
+    volume,
+    setVolume,
     narrationEnabled,
     toggleNarrationEnabled,
     narrationState,
@@ -109,8 +119,11 @@ export function useArchiveAudio() {
     speakPassage,
     pauseOrResumeNarration,
     stopNarration,
-    playPageTurn: () => soundEngine.playPageTurn(),
+    playArchiveDoors: () => soundEngine.playArchiveDoors(),
     playBookOpen: () => soundEngine.playBookOpen(),
+    playBookClose: () => soundEngine.playBookClose(),
+    playPageTurn: () => soundEngine.playPageTurn(),
     playPortalChime: () => soundEngine.playPortalChime(),
+    playSelectTick: () => soundEngine.playSelectTick(),
   };
 }
