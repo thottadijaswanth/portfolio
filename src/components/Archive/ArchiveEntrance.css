@@ -48,7 +48,7 @@
   color: var(--gold-bright);
 }
 
-/* === Archivist Subtitles & Narration Controls === */
+/* === Archivist Subtitles & Sequence Controls === */
 .entrance-archivist-banner {
   width: min(720px, 100%);
   text-align: center;
@@ -79,7 +79,7 @@
   color: var(--gold-bright);
 }
 
-.entrance-narration-controls {
+.entrance-seq-controls {
   display: flex;
   align-items: center;
   gap: 0.45rem;

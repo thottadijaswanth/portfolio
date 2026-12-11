@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Briefcase, Pause, Play, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Briefcase, Pause, Play, SkipForward } from 'lucide-react';
 import { ARCHIVIST_INTRO_LINES, AUTHOR_PROFILE } from '../../data/author';
 import { AnimatedEngravedDivider, AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
 import { AstrolabeSeal } from '../Illustrations/OrnamentalSvg';
@@ -12,11 +12,6 @@ interface ArchiveEntranceProps {
   onQuickProfessionalView: () => void;
   onDoorsOpenSound: () => void;
   onBookOpenSound: () => void;
-  speakPassage: (text: string) => Promise<'ended' | 'cancelled'>;
-  stopNarration: () => void;
-  voiceEnabled: boolean;
-  onSetVoiceMuted: (muted: boolean) => void;
-  speechSupported: boolean;
   reducedMotion: boolean;
 }
 
@@ -32,28 +27,28 @@ const ENTRANCE_CUES: CueConfig[] = [
   {
     id: 'approach',
     label: 'Approaching the Archive Threshold',
-    dialogue: ARCHIVIST_INTRO_LINES[0], // "Oh. A visitor."
+    dialogue: ARCHIVIST_INTRO_LINES[0],
     minReadMs: 2400,
     postPauseMs: 550,
   },
   {
     id: 'doors-enter',
     label: 'Entering the Sanctum',
-    dialogue: ARCHIVIST_INTRO_LINES[1], // "It's been a while since someone wandered this far into the archive."
+    dialogue: ARCHIVIST_INTRO_LINES[1],
     minReadMs: 3600,
     postPauseMs: 650,
   },
   {
     id: 'book-focus',
     label: 'The Unwritten Story Awakens',
-    dialogue: ARCHIVIST_INTRO_LINES[2], // "Looking for something in particular? Or simply curious?"
+    dialogue: ARCHIVIST_INTRO_LINES[2],
     minReadMs: 3000,
     postPauseMs: 650,
   },
   {
     id: 'book-open',
     label: 'Opening the Chronicle',
-    dialogue: ARCHIVIST_INTRO_LINES[3], // "Before you rests an unwritten volume—chronicling the craft, creations, and journey of Thottadi Jaswanth."
+    dialogue: ARCHIVIST_INTRO_LINES[3],
     minReadMs: 4200,
     postPauseMs: 900,
   },
@@ -65,11 +60,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
   onQuickProfessionalView,
   onDoorsOpenSound,
   onBookOpenSound,
-  speakPassage,
-  stopNarration,
-  voiceEnabled,
-  onSetVoiceMuted,
-  speechSupported,
   reducedMotion,
 }) => {
   const [cueIndex, setCueIndex] = useState(0);
@@ -86,20 +76,12 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
 
   const activeTlRef = useRef<gsap.core.Timeline | null>(null);
   const isPausedRef = useRef(isPaused);
-  const voiceEnabledRef = useRef(voiceEnabled);
   const cancelledRef = useRef(false);
 
   useEffect(() => {
     isPausedRef.current = isPaused;
   }, [isPaused]);
 
-  useEffect(() => {
-    voiceEnabledRef.current = voiceEnabled;
-  }, [voiceEnabled]);
-
-  /**
-   * Pausable wait helper: never drifts or advances while paused.
-   */
   const waitPausable = useCallback((ms: number): Promise<void> => {
     return new Promise((resolve) => {
       let remaining = ms;
@@ -125,9 +107,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
     });
   }, []);
 
-  /**
-   * Wait for paused state to clear before progressing to next cue.
-   */
   const waitUntilUnpaused = useCallback((): Promise<void> => {
     if (!isPausedRef.current) return Promise.resolve();
     return new Promise((resolve) => {
@@ -142,10 +121,8 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
     });
   }, []);
 
-  // Coordinate GSAP visual animation + narration dwell/TTS completion sequentially
   useEffect(() => {
     if (reducedMotion) {
-      // Calm/reduced motion shows the opened tome calmly without rapid sequencing
       setCueIndex(3);
       return;
     }
@@ -164,14 +141,7 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
           { scale: 1.06, opacity: 1, duration: 2.1, ease: 'power2.out' },
         );
 
-        const speech0 = voiceEnabledRef.current
-          ? speakPassage(ENTRANCE_CUES[0].dialogue)
-          : Promise.resolve('ended' as const);
-
-        await Promise.all([
-          waitPausable(ENTRANCE_CUES[0].minReadMs),
-          speech0,
-        ]);
+        await waitPausable(ENTRANCE_CUES[0].minReadMs);
         if (cancelledRef.current) return;
         await waitPausable(ENTRANCE_CUES[0].postPauseMs);
         await waitUntilUnpaused();
@@ -193,14 +163,7 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
             0.9,
           );
 
-        const speech1 = voiceEnabledRef.current
-          ? speakPassage(ENTRANCE_CUES[1].dialogue)
-          : Promise.resolve('ended' as const);
-
-        await Promise.all([
-          waitPausable(ENTRANCE_CUES[1].minReadMs),
-          speech1,
-        ]);
+        await waitPausable(ENTRANCE_CUES[1].minReadMs);
         if (cancelledRef.current) return;
         await waitPausable(ENTRANCE_CUES[1].postPauseMs);
         await waitUntilUnpaused();
@@ -216,20 +179,13 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
           { opacity: 1, y: 0, scale: 1, duration: 1.45, ease: 'power3.out' },
         );
 
-        const speech2 = voiceEnabledRef.current
-          ? speakPassage(ENTRANCE_CUES[2].dialogue)
-          : Promise.resolve('ended' as const);
-
-        await Promise.all([
-          waitPausable(ENTRANCE_CUES[2].minReadMs),
-          speech2,
-        ]);
+        await waitPausable(ENTRANCE_CUES[2].minReadMs);
         if (cancelledRef.current) return;
         await waitPausable(ENTRANCE_CUES[2].postPauseMs);
         await waitUntilUnpaused();
         if (cancelledRef.current) return;
 
-        // CUE 3: Book opens slowly, title & inscription appear, Archivist introduces the volume
+        // CUE 3: Book opens slowly, title & inscription appear, Archivist welcomes visitor
         setCueIndex(3);
         onBookOpenSound();
         const tl3 = gsap.timeline();
@@ -243,14 +199,7 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
             0.75,
           );
 
-        const speech3 = voiceEnabledRef.current
-          ? speakPassage(ENTRANCE_CUES[3].dialogue)
-          : Promise.resolve('ended' as const);
-
-        await Promise.all([
-          waitPausable(ENTRANCE_CUES[3].minReadMs),
-          speech3,
-        ]);
+        await waitPausable(ENTRANCE_CUES[3].minReadMs);
         if (cancelledRef.current) return;
         await waitPausable(ENTRANCE_CUES[3].postPauseMs);
         await waitUntilUnpaused();
@@ -265,15 +214,12 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
     return () => {
       cancelledRef.current = true;
       ctx.revert();
-      stopNarration();
     };
   }, [
     onBookOpenSound,
     onCompleteEntrance,
     onDoorsOpenSound,
     reducedMotion,
-    speakPassage,
-    stopNarration,
     waitPausable,
     waitUntilUnpaused,
   ]);
@@ -283,32 +229,16 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
       const next = !prev;
       if (next) {
         activeTlRef.current?.pause();
-        if (speechSupported && window.speechSynthesis.speaking) {
-          window.speechSynthesis.pause();
-        }
       } else {
         activeTlRef.current?.resume();
-        if (speechSupported && window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
       }
       return next;
     });
   };
 
-  const handleToggleVoice = () => {
-    const nextMuted = voiceEnabled;
-    onSetVoiceMuted(nextMuted);
-    if (!nextMuted) {
-      // Unmuted: immediately speak the current dialogue segment
-      void speakPassage(ENTRANCE_CUES[cueIndex].dialogue);
-    }
-  };
-
   const handleSkip = () => {
     cancelledRef.current = true;
     activeTlRef.current?.kill();
-    stopNarration();
     onSkipIntro();
   };
 
@@ -325,7 +255,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
           className="archive-ghost-btn"
           onClick={() => {
             cancelledRef.current = true;
-            stopNarration();
             onQuickProfessionalView();
           }}
         >
@@ -342,12 +271,12 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
         </button>
       </div>
 
-      {/* Archivist Subtitles & Synchronized Narration Controls */}
-      <div className="entrance-archivist-banner" role="region" aria-label="Archivist narration">
+      {/* Archivist Subtitles & Sequence Pause/Resume Control */}
+      <div className="entrance-archivist-banner" role="region" aria-label="Archivist introduction">
         <div className="entrance-archivist-banner__top">
           <span className="entrance-archivist-banner__speaker">The Archivist</span>
-          <div className="entrance-narration-controls">
-            {!reducedMotion && (
+          {!reducedMotion && (
+            <div className="entrance-seq-controls">
               <button
                 type="button"
                 className="entrance-ctrl-btn"
@@ -357,26 +286,14 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
                 {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
                 <span>{isPaused ? 'Resume' : 'Pause'}</span>
               </button>
-            )}
-            {speechSupported && (
-              <button
-                type="button"
-                className={`entrance-ctrl-btn ${voiceEnabled ? 'is-unmuted' : ''}`}
-                onClick={handleToggleVoice}
-                aria-pressed={voiceEnabled}
-              >
-                {voiceEnabled ? <Volume2 size={13} aria-hidden="true" /> : <VolumeX size={13} aria-hidden="true" />}
-                <span>{voiceEnabled ? 'Mute Voice' : 'Unmute Voice'}</span>
-              </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <p key={currentCue.id} className="entrance-archivist-banner__line">
           “{currentCue.dialogue}”
         </p>
 
-        {/* Cue Progress Indicator */}
         <div className="entrance-cue-progress" aria-hidden="true">
           {ENTRANCE_CUES.map((cue, idx) => (
             <span
@@ -402,14 +319,12 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
           </div>
         </div>
 
-        {/* Interior Archive Aura revealed when doors part */}
         <div
           ref={interiorRef}
           className={`archive-interior-aura ${reducedMotion ? 'is-visible' : ''}`}
           aria-hidden="true"
         />
 
-        {/* Central Mysterious Tome */}
         <div
           ref={tomeRef}
           className={`tome-focal ${cueIndex >= 2 || reducedMotion ? 'is-visible' : ''}`}
@@ -421,7 +336,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
             aria-label={`Enter ${AUTHOR_PROFILE.bookTitle}`}
           >
             <div className="tome-3d-shell">
-              {/* Revealed Inner Parchment Leaf beneath Cover */}
               <div ref={inscriptionRef} className="tome-inner-leaf parchment-surface">
                 <AnimatedFiligreeCorner
                   position="top-left"
@@ -453,7 +367,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
                 <span className="tome-inner-leaf__cta">Enter the Chronicle →</span>
               </div>
 
-              {/* Front Leather Cover (opens slowly in GSAP) */}
               <div
                 ref={coverRef}
                 className={`tome-front-cover ${reducedMotion ? 'is-calm-open' : ''}`}
@@ -500,7 +413,6 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
         </div>
       </div>
 
-      {/* Stage Status & Direct Enter Option */}
       <div className="entrance-bottom-bar">
         <p className="entrance-sequence-caption">
           {isPaused ? 'Paused — Resume whenever you are ready' : currentCue.label}

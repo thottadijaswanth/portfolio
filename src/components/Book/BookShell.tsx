@@ -6,15 +6,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Home,
-  Pause,
-  Play,
   Sparkles,
-  Square,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { AUTHOR_PROFILE, CHAPTERS } from '../../data/author';
-import { NarrationState } from '../../hooks/useArchiveAudio';
 import { ARCHIVE_EASE, PAGE_TURN_TRANSITION } from '../../motion/archiveMotion';
 import { AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
 import { ChapterId } from '../../types/portfolio';
@@ -33,11 +29,6 @@ interface BookShellProps {
   onToggleSound: () => void;
   volume: number;
   onChangeVolume: (v: number) => void;
-  narrationState: NarrationState;
-  speechSupported: boolean;
-  onSpeakChapterWhisper: (text: string) => void;
-  onPauseOrResumeNarration: () => void;
-  onStopNarration: () => void;
   reducedMotion: boolean;
   onToggleReducedMotion: () => void;
   isModalOpen: boolean;
@@ -57,11 +48,6 @@ export const BookShell: React.FC<BookShellProps> = ({
   onToggleSound,
   volume,
   onChangeVolume,
-  narrationState,
-  speechSupported,
-  onSpeakChapterWhisper,
-  onPauseOrResumeNarration,
-  onStopNarration,
   reducedMotion,
   onToggleReducedMotion,
   isModalOpen,
@@ -381,52 +367,12 @@ export const BookShell: React.FC<BookShellProps> = ({
                   </span>
                 </div>
 
-                {/* Archivist Whisper & Optional Narration Bar */}
+                {/* Archivist Whisper */}
                 <aside className="archivist-whisper" aria-label="Archivist note">
                   <p className="archivist-whisper__text">
                     <span className="archivist-whisper__tag">The Archivist: </span>
                     “{activeMeta.archivistWhisper}”
                   </p>
-                  {speechSupported && (
-                    <div className="archivist-whisper__controls">
-                      {narrationState === 'idle' ? (
-                        <button
-                          type="button"
-                          className="whisper-audio-btn"
-                          onClick={() => onSpeakChapterWhisper(activeMeta.archivistWhisper)}
-                          aria-label="Narrate Archivist note"
-                        >
-                          <Play size={13} aria-hidden="true" />
-                          <span>Narrate</span>
-                        </button>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="whisper-audio-btn"
-                            onClick={onPauseOrResumeNarration}
-                            aria-label={narrationState === 'speaking' ? 'Pause narration' : 'Resume narration'}
-                          >
-                            {narrationState === 'speaking' ? (
-                              <Pause size={13} aria-hidden="true" />
-                            ) : (
-                              <Play size={13} aria-hidden="true" />
-                            )}
-                            <span>{narrationState === 'speaking' ? 'Pause' : 'Resume'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className="whisper-audio-btn"
-                            onClick={onStopNarration}
-                            aria-label="Stop narration"
-                          >
-                            <Square size={12} aria-hidden="true" />
-                            <span>Stop</span>
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
                 </aside>
 
                 {/* Active Chapter Content */}

@@ -84,7 +84,6 @@ export const App: React.FC = () => {
       setCurrentChapter(nextChapter);
       setSelectedProjectId(projectId);
       setViewMode('book');
-      audio.stopNarration();
       audio.playPageTurn();
       window.history.replaceState(null, '', `#${nextChapter}`);
       window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -104,7 +103,6 @@ export const App: React.FC = () => {
 
   const handleCloseBook = useCallback(() => {
     if (isClosingBook) return;
-    audio.stopNarration();
     audio.playBookClose();
     setIsClosingBook(true);
     window.setTimeout(
@@ -173,11 +171,6 @@ export const App: React.FC = () => {
           }}
           onDoorsOpenSound={() => audio.playArchiveDoors()}
           onBookOpenSound={() => audio.playBookOpen()}
-          speakPassage={audio.speakPassage}
-          stopNarration={audio.stopNarration}
-          voiceEnabled={audio.voiceEnabled}
-          onSetVoiceMuted={audio.setVoiceMuted}
-          speechSupported={audio.speechSupported}
           reducedMotion={reducedMotion}
         />
       )}
@@ -195,7 +188,6 @@ export const App: React.FC = () => {
             setTocOpen(true);
           }}
           onOpenProfessionalView={() => {
-            audio.stopNarration();
             audio.playSelectTick();
             setViewMode('professional');
             window.history.replaceState(null, '', '#professional');
@@ -205,11 +197,6 @@ export const App: React.FC = () => {
           onToggleSound={audio.toggleSound}
           volume={audio.volume}
           onChangeVolume={audio.setVolume}
-          narrationState={audio.narrationState}
-          speechSupported={audio.speechSupported}
-          onSpeakChapterWhisper={(text) => audio.speakPassage(text)}
-          onPauseOrResumeNarration={audio.pauseOrResumeNarration}
-          onStopNarration={audio.stopNarration}
           reducedMotion={reducedMotion}
           onToggleReducedMotion={() => setReducedMotion((r) => !r)}
           isModalOpen={isAnyModalOpen}
