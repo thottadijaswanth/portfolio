@@ -1,0 +1,177 @@
+.spellbook-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.spellbook-preface {
+  margin: 0 auto;
+  max-width: 66ch;
+  text-align: center;
+  font-style: italic;
+  font-size: var(--text-base);
+  color: var(--ink-sepia);
+}
+
+.spellbook-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.spellbook-filter-btn {
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(98, 71, 48, 0.38);
+  background: rgba(245, 230, 196, 0.42);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-sepia);
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.spellbook-filter-btn:hover {
+  border-color: var(--ink-black);
+  color: var(--ink-black);
+}
+
+.spellbook-filter-btn.is-active {
+  background: var(--ink-deep);
+  border-color: var(--ink-black);
+  color: var(--parchment-highlight);
+}
+
+.spellbook-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.spell-folio {
+  position: relative;
+  padding: 1.35rem 1.3rem 1.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(98, 71, 48, 0.45);
+  background: rgba(247, 234, 203, 0.55);
+  box-shadow: inset 0 0 24px rgba(139, 92, 36, 0.1);
+}
+
+.spell-folio--languages {
+  border-top: 3px solid var(--wax-crimson);
+}
+
+.spell-folio--foundations {
+  border-top: 3px solid var(--ink-deep);
+}
+
+.spell-folio--ai {
+  border-top: 3px solid var(--gold-burnished);
+}
+
+.spell-folio--tools {
+  border-top: 3px solid var(--verdigris);
+}
+
+.spell-folio__corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-sepia);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.spell-folio__corner--tl { top: 6px; left: 6px; }
+.spell-folio__corner--br { bottom: 6px; right: 6px; }
+
+.spell-folio__head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+
+.spell-folio__sigil-wrap {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  color: var(--ink-deep);
+}
+
+.spell-folio__sigil {
+  width: 100%;
+  height: 100%;
+}
+
+.spell-folio__arcane {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wax-crimson);
+}
+
+.spell-folio__title {
+  margin: 0.1rem 0 0;
+  font-size: 1.12rem;
+  color: var(--ink-black);
+}
+
+.spell-folio__desc {
+  margin: 0 0 0.9rem;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.spell-runes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.spell-rune {
+  padding: 0.52rem 0.75rem;
+  border-radius: 3px;
+  border: 1px solid rgba(98, 71, 48, 0.28);
+  background: rgba(255, 247, 228, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.spell-rune__name {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-black);
+}
+
+.spell-rune__note {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.spellbook-colophon {
+  margin: 0.35rem 0 0;
+  padding: 0.85rem 1.1rem;
+  border-top: 1px dashed rgba(98, 71, 48, 0.42);
+  font-size: 0.92rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 780px) {
+  .spellbook-grid {
+    grid-template-columns: 1fr;
+  }
+}

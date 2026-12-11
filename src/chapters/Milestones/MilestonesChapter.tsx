@@ -1,0 +1,196 @@
+import React, { useMemo, useState } from 'react';
+import { Award, Code2, ExternalLink, Eye, ScrollText } from 'lucide-react';
+import { AUTHOR_PROFILE } from '../../data/author';
+import { CERTIFICATE_CATEGORIES, CERTIFICATE_RECORDS } from '../../data/certificates';
+import { CertificateRecord } from '../../types/portfolio';
+import { EngravedDivider, FiligreeCorner } from '../../components/Illustrations/OrnamentalSvg';
+import './MilestonesChapter.css';
+
+interface MilestonesChapterProps {
+  onInspectCertificate: (cert: CertificateRecord, visibleList: CertificateRecord[]) => void;
+}
+
+const KEY_MILESTONES = [
+  {
+    date: 'October 2026',
+    title: 'Talent AP Mega Hackathon — 2nd Prize (₹1,50,000)',
+    detail: 'Secured Second Prize and a ₹1,50,000 cash prize at ANITS, Visakhapatnam.',
+  },
+  {
+    date: 'Jul–Oct 2026',
+    title: 'NPTEL Introduction to IoT — Elite Topper (Top 2%, 94%)',
+    detail: '12-week IIT Kharagpur course; consolidated score 94% among 82,864 registered candidates.',
+  },
+  {
+    date: 'September 2026',
+    title: 'Smart India Hackathon (INNOVEX-26) — Top Performer',
+    detail: 'Shortlisted in the college-level internal selection round (Team Sanctum · PS SIH26117).',
+  },
+  {
+    date: 'May–July 2026',
+    title: 'IBM ICE & Q2D PEARL Program — AI & ML Internship',
+    detail: 'Completed UG Level 1 internship in Artificial Intelligence & Machine Learning.',
+  },
+  {
+    date: 'Nov 2024 – May 2025',
+    title: 'HMI Engineering Services — Industrial Training',
+    detail: 'Six-month training on "Secure Deduplication of Encrypted Data in Cloud".',
+  },
+  {
+    date: '2023 – 2024',
+    title: 'Diploma Academic Merit — Three First-Place Honors',
+    detail: 'First place in 1st Year, 2nd Year (3rd Semester), and 3rd Year at Government Polytechnic, Anakapalli.',
+  },
+];
+
+export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
+  onInspectCertificate,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const filteredCertificates = useMemo(() => {
+    if (selectedCategory === 'all') return CERTIFICATE_RECORDS;
+    return CERTIFICATE_RECORDS.filter((c) => c.category === selectedCategory);
+  }, [selectedCategory]);
+
+  return (
+    <div className="milestones-chapter">
+      <header className="chapter-banner">
+        <p className="manuscript-caption">Chapter IV</p>
+        <h1 className="chapter-banner__title manuscript-display">The Milestones</h1>
+        <p className="chapter-banner__subtitle">“Recognition Along the Journey”</p>
+        <EngravedDivider width="min(340px, 85%)" />
+      </header>
+
+      {/* Chronological Ledger + Coding Profiles */}
+      <div className="milestones-top-grid">
+        <section aria-labelledby="ledger-heading" className="milestones-ledger">
+          <div className="milestones-section-head">
+            <ScrollText size={18} aria-hidden="true" />
+            <h2 id="ledger-heading" className="manuscript-heading">
+              Chronicle of Recognition
+            </h2>
+          </div>
+          <ol className="milestones-timeline">
+            {KEY_MILESTONES.map((item) => (
+              <li key={item.title} className="milestones-timeline__item">
+                <span className="milestones-timeline__date">{item.date}</span>
+                <strong className="milestones-timeline__title">{item.title}</strong>
+                <p className="milestones-timeline__detail">{item.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <aside aria-labelledby="coding-profiles-heading" className="coding-sanctum">
+          <div className="milestones-section-head">
+            <Code2 size={18} aria-hidden="true" />
+            <h2 id="coding-profiles-heading" className="manuscript-heading">
+              Algorithmic Guilds
+            </h2>
+          </div>
+          <p className="coding-sanctum__note">
+            Direct verified links to competitive programming and problem-solving profiles:
+          </p>
+
+          <div className="coding-profiles-list">
+            <a
+              href={AUTHOR_PROFILE.links.leetcode}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="coding-profile-card"
+            >
+              <div>
+                <span className="coding-profile-card__name">LeetCode</span>
+                <span className="coding-profile-card__handle">Profile · vdOziJsqrH</span>
+              </div>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+
+            <a
+              href={AUTHOR_PROFILE.links.geeksforgeeks}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="coding-profile-card"
+            >
+              <div>
+                <span className="coding-profile-card__name">GeeksforGeeks</span>
+                <span className="coding-profile-card__handle">Profile · sleepyshirrr7</span>
+              </div>
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <EngravedDivider width="100%" />
+
+      {/* Archived Certificate Vault */}
+      <section aria-labelledby="vault-heading" className="certificate-vault">
+        <div className="certificate-vault__head">
+          <div className="milestones-section-head">
+            <Award size={19} aria-hidden="true" />
+            <h2 id="vault-heading" className="manuscript-heading">
+              Vault of Archived Records ({filteredCertificates.length})
+            </h2>
+          </div>
+          <p className="certificate-vault__hint">
+            Select any framed document to inspect it full-screen.
+          </p>
+        </div>
+
+        <div className="certificate-filters" role="tablist" aria-label="Filter certificates by category">
+          {CERTIFICATE_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === cat.id}
+              className={`cert-filter-btn ${selectedCategory === cat.id ? 'is-active' : ''}`}
+              onClick={() => setSelectedCategory(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="certificate-grid">
+          {filteredCertificates.map((cert) => (
+            <article key={cert.id} className="cert-frame-card">
+              <FiligreeCorner position="top-left" className="cert-frame-card__corner cert-frame-card__corner--tl" />
+              <FiligreeCorner position="bottom-right" className="cert-frame-card__corner cert-frame-card__corner--br" />
+
+              <button
+                type="button"
+                className="cert-frame-card__preview"
+                onClick={() => onInspectCertificate(cert, filteredCertificates)}
+                aria-label={`Inspect certificate: ${cert.title}`}
+              >
+                <img
+                  src={cert.imageSrc}
+                  alt={cert.title}
+                  loading="lazy"
+                  className="cert-frame-card__img"
+                />
+                <span className="cert-frame-card__hover">
+                  <Eye size={15} aria-hidden="true" />
+                  <span>Inspect Record</span>
+                </span>
+              </button>
+
+              <div className="cert-frame-card__body">
+                <div className="cert-frame-card__meta">
+                  <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
+                  {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
+                </div>
+                <h3 className="cert-frame-card__title">{cert.title}</h3>
+                <p className="cert-frame-card__issuer">{cert.issuer}</p>
+                <p className="cert-frame-card__date">{cert.date}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

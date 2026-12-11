@@ -1,0 +1,21 @@
+# Dependencies & build outputs
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret*
+
+# Raw input archives (optimized assets live in src/assets and public)
+*.zip
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.local

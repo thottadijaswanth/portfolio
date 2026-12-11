@@ -1,0 +1,88 @@
+.archive-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.archive-architecture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.85;
+}
+
+.archive-candlelight {
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 34%, rgba(229, 187, 104, 0.14), transparent 72%),
+    radial-gradient(ellipse 28% 24% at 18% 72%, rgba(200, 150, 62, 0.06), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 82% 72%, rgba(200, 150, 62, 0.06), transparent 70%);
+  animation: candleFlicker 7s ease-in-out infinite alternate;
+}
+
+.archive-candlelight.is-static {
+  animation: none;
+}
+
+.archive-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(7, 4, 2, 0.82) 100%);
+}
+
+.archive-dust-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.archive-dust-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 224, 178, 0.85) 0%, rgba(200, 150, 62, 0) 72%);
+  opacity: 0;
+  animation-name: dustFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes candleFlicker {
+  0% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0.84;
+    transform: scale(0.99);
+  }
+}
+
+@keyframes dustFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  25% {
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -42px, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .archive-dust-layer {
+    display: none;
+  }
+}
