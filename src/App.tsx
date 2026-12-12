@@ -114,6 +114,8 @@ export const App: React.FC = () => {
 
   const [activeCertificate, setActiveCertificate] = useState<CertificateRecord | null>(null);
   const [certificateList, setCertificateList] = useState<CertificateRecord[]>(CERTIFICATE_RECORDS);
+  const [tocEverOpened, setTocEverOpened] = useState(false);
+  const [certViewerEverOpened, setCertViewerEverOpened] = useState(false);
 
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -218,6 +220,7 @@ export const App: React.FC = () => {
   const handleOpenCertificateById = useCallback((certId: string) => {
     const found = CERTIFICATE_RECORDS.find((c) => c.id === certId);
     if (found) {
+      setCertViewerEverOpened(true);
       setCertificateList(CERTIFICATE_RECORDS);
       setActiveCertificate(found);
     }
@@ -225,6 +228,7 @@ export const App: React.FC = () => {
 
   const handleInspectCertificate = useCallback(
     (cert: CertificateRecord, visibleList: CertificateRecord[]) => {
+      setCertViewerEverOpened(true);
       setCertificateList(visibleList);
       setActiveCertificate(cert);
     },
@@ -274,7 +278,10 @@ export const App: React.FC = () => {
           onSelectChapter={(chap) => navigateToChapter(chap, null)}
           onBackToEntrance={handleCloseBook}
           onCloseBook={handleCloseBook}
-          onOpenToc={() => setTocOpen(true)}
+          onOpenToc={() => {
+            setTocEverOpened(true);
+            setTocOpen(true);
+          }}
           onOpenProfessionalView={handleOpenProfessionalView}
           reducedMotion={reducedMotion}
           onToggleReducedMotion={() => setReducedMotion((r) => !r)}
@@ -329,7 +336,7 @@ export const App: React.FC = () => {
       )}
 
       <Suspense fallback={null}>
-        {tocOpen && (
+        {(tocOpen || tocEverOpened) && (
           <TableOfContents
             isOpen={tocOpen}
             currentChapter={currentChapter}
@@ -340,7 +347,7 @@ export const App: React.FC = () => {
           />
         )}
 
-        {activeCertificate && (
+        {(activeCertificate !== null || certViewerEverOpened) && (
           <CertificateViewer
             certificate={activeCertificate}
             certificates={certificateList}

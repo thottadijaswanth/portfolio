@@ -1,6 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Award, Code2, ExternalLink, Eye, ScrollText } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  ExternalLink,
+  Eye,
+  ScrollText,
+} from 'lucide-react';
 import { AUTHOR_PROFILE } from '../../data/author';
 import { CERTIFICATE_CATEGORIES, CERTIFICATE_RECORDS } from '../../data/certificates';
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
@@ -64,18 +72,118 @@ const KEY_MILESTONES = [
   },
 ];
 
+function padTwo(n: number): string {
+  return String(Math.max(0, n)).padStart(2, '0');
+}
+
 export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
   onInspectCertificate,
   reducedMotion = false,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? Math.min(1040, Math.max(280, window.innerWidth - 72)) : 960,
+  );
+
   const timelineRef = useRef<HTMLOListElement | null>(null);
-  const gridRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // Pointer drag state kept in refs to avoid React re-renders during drag
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    deltaX: 0,
+    lockedAxis: null as 'x' | 'y' | null,
+    rafId: 0,
+  });
+  const suppressClickRef = useRef(false);
 
   const filteredCertificates = useMemo(() => {
     if (selectedCategory === 'all') return CERTIFICATE_RECORDS;
     return CERTIFICATE_RECORDS.filter((c) => c.category === selectedCategory);
   }, [selectedCategory]);
+
+  const totalCerts = filteredCertificates.length;
+  const safeIndex = totalCerts > 0 ? Math.min(activeIndex, totalCerts - 1) : 0;
+
+  // Measure carousel viewport cleanly on resize
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const w = el.clientWidth;
+      if (w > 0) setViewportWidth(w);
+    };
+    measure();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  // Compute responsive track layout geometry
+  const layout = useMemo(() => {
+    const isDesktop = viewportWidth >= 820;
+    const isTablet = viewportWidth >= 520 && viewportWidth < 820;
+    const gap = viewportWidth >= 520 ? 18 : 14;
+    const peekPad = isDesktop ? 24 : isTablet ? 18 : 0;
+
+    let cardWidth: number;
+    if (isDesktop) {
+      cardWidth = Math.floor((viewportWidth - gap * 2 - peekPad * 2) / 3);
+    } else if (isTablet) {
+      cardWidth = Math.floor((viewportWidth - gap - peekPad * 2) / 2);
+    } else {
+      cardWidth = Math.max(220, Math.floor(viewportWidth * 0.84));
+    }
+
+    const step = cardWidth + gap;
+    const totalWidth = totalCerts > 0 ? totalCerts * cardWidth + (totalCerts - 1) * gap : 0;
+
+    let trackX = 0;
+    if (totalCerts > 0) {
+      if (totalWidth <= viewportWidth) {
+        trackX = Math.round((viewportWidth - totalWidth) / 2);
+      } else if (isDesktop || isTablet) {
+        const minX = viewportWidth - totalWidth - peekPad;
+        const maxX = peekPad;
+        const stepX = peekPad - safeIndex * step;
+        trackX = Math.round(Math.max(minX, Math.min(maxX, stepX)));
+      } else {
+        const edgePad = Math.round((viewportWidth - cardWidth) / 2);
+        const minX = viewportWidth - totalWidth - edgePad;
+        const maxX = edgePad;
+        const idealCenter = viewportWidth / 2 - (safeIndex * step + cardWidth / 2);
+        trackX = Math.round(Math.max(minX, Math.min(maxX, idealCenter)));
+      }
+    }
+
+    return { cardWidth, gap, trackX };
+  }, [viewportWidth, totalCerts, safeIndex]);
+
+  // Apply transform cleanly whenever layout or active index changes
+  useEffect(() => {
+    if (!trackRef.current || dragRef.current.active) return;
+    trackRef.current.style.transform = `translate3d(${layout.trackX}px, 0, 0)`;
+  }, [layout.trackX, selectedCategory]);
+
+  // Cleanup any pending rAF on unmount
+  useEffect(() => {
+    const drag = dragRef.current;
+    return () => {
+      if (drag.rafId) window.cancelAnimationFrame(drag.rafId);
+    };
+  }, []);
 
   // Progressive timeline line draw + staggered milestone choreography
   useEffect(() => {
@@ -145,36 +253,148 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  // Certificate materialization into parchment frames
+  const handleSelectCategory = (catId: string) => {
+    setSelectedCategory(catId);
+    setActiveIndex(0);
+  };
+
+  const stepCarousel = useCallback(
+    (delta: 1 | -1) => {
+      if (totalCerts <= 1) return;
+      setActiveIndex((prev) => Math.max(0, Math.min(totalCerts - 1, prev + delta)));
+    },
+    [totalCerts],
+  );
+
+  const handleCarouselKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Ignore when any modal dialog (e.g. CertificateViewer) is open
+    if (document.querySelector('[role="dialog"]')) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation();
+      stepCarousel(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      e.stopPropagation();
+      stepCarousel(-1);
+    }
+  };
+
+  const dragHandlersRef = useRef<{
+    move: (ev: PointerEvent) => void;
+    finish: (ev: PointerEvent) => void;
+  }>({
+    move: () => {},
+    finish: () => {},
+  });
+
+  const handleWindowMove = useCallback((ev: PointerEvent) => {
+    dragHandlersRef.current.move(ev);
+  }, []);
+
+  const handleWindowFinish = useCallback((ev: PointerEvent) => {
+    dragHandlersRef.current.finish(ev);
+  }, []);
+
   useEffect(() => {
-    if (reducedMotion || !gridRef.current) return;
-    ensureGsapPlugins();
+    dragHandlersRef.current.move = (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d.active || e.pointerId !== d.pointerId) return;
 
-    const ctx = gsap.context(() => {
-      const cards = gridRef.current?.querySelectorAll('.cert-frame-card');
-      if (cards && cards.length > 0) {
-        gsap.fromTo(
-          cards,
-          { opacity: 0, y: 18, scale: 0.96 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.42,
-            stagger: 0.045,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: gridRef.current,
-              start: 'top 86%',
-              once: true,
-            },
-          },
-        );
+      const dx = e.clientX - d.startX;
+      const dy = e.clientY - d.startY;
+
+      if (!d.lockedAxis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        d.lockedAxis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        if (d.lockedAxis === 'y') {
+          d.active = false;
+          window.removeEventListener('pointermove', handleWindowMove);
+          window.removeEventListener('pointerup', handleWindowFinish);
+          window.removeEventListener('pointercancel', handleWindowFinish);
+          return;
+        }
+        trackRef.current?.classList.add('is-dragging');
       }
-    }, gridRef);
 
-    return () => ctx.revert();
-  }, [reducedMotion, selectedCategory]);
+      if (d.lockedAxis === 'x') {
+        d.deltaX = dx;
+        if (Math.abs(dx) > 8) suppressClickRef.current = true;
+        if (!d.rafId) {
+          d.rafId = window.requestAnimationFrame(() => {
+            d.rafId = 0;
+            if (trackRef.current && d.active) {
+              trackRef.current.style.transform = `translate3d(${Math.round(layout.trackX + d.deltaX)}px, 0, 0)`;
+            }
+          });
+        }
+      }
+    };
+
+    dragHandlersRef.current.finish = (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d.active || e.pointerId !== d.pointerId) return;
+      if (d.rafId) {
+        window.cancelAnimationFrame(d.rafId);
+        d.rafId = 0;
+      }
+
+      const dx = d.deltaX;
+      d.active = false;
+      d.lockedAxis = null;
+      d.deltaX = 0;
+      trackRef.current?.classList.remove('is-dragging');
+
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowFinish);
+      window.removeEventListener('pointercancel', handleWindowFinish);
+
+      const threshold = Math.min(64, layout.cardWidth * 0.2);
+      if (dx <= -threshold && safeIndex < totalCerts - 1) {
+        setActiveIndex((prev) => Math.min(totalCerts - 1, prev + 1));
+      } else if (dx >= threshold && safeIndex > 0) {
+        setActiveIndex((prev) => Math.max(0, prev - 1));
+      } else if (trackRef.current) {
+        trackRef.current.style.transform = `translate3d(${layout.trackX}px, 0, 0)`;
+      }
+
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 60);
+    };
+  }, [handleWindowFinish, handleWindowMove, layout.cardWidth, layout.trackX, safeIndex, totalCerts]);
+
+  useEffect(() => {
+    return () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowFinish);
+      window.removeEventListener('pointercancel', handleWindowFinish);
+    };
+  }, [handleWindowFinish, handleWindowMove]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (totalCerts <= 1 || (e.button !== 0 && e.pointerType === 'mouse')) return;
+    const d = dragRef.current;
+    d.active = true;
+    d.pointerId = e.pointerId;
+    d.startX = e.clientX;
+    d.startY = e.clientY;
+    d.deltaX = 0;
+    d.lockedAxis = null;
+    suppressClickRef.current = false;
+
+    window.addEventListener('pointermove', handleWindowMove, { passive: true });
+    window.addEventListener('pointerup', handleWindowFinish);
+    window.addEventListener('pointercancel', handleWindowFinish);
+  };
+
+  const handleCardInspect = (cert: CertificateRecord, idx: number) => {
+    if (suppressClickRef.current) return;
+    setActiveIndex(idx);
+    onInspectCertificate(cert, filteredCertificates);
+  };
+
+  const progressPct = totalCerts > 1 ? ((safeIndex + 1) / totalCerts) * 100 : 100;
 
   return (
     <div className="milestones-chapter">
@@ -269,17 +489,17 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
 
       <AnimatedEngravedDivider width="100%" reducedMotion={reducedMotion} />
 
-      {/* Archived Certificate Vault */}
+      {/* Horizontal Sliding Certificate Vault Carousel */}
       <section aria-labelledby="vault-heading" className="certificate-vault">
         <div className="certificate-vault__head">
           <div className="milestones-section-head">
             <Award size={19} aria-hidden="true" />
             <h2 id="vault-heading" className="manuscript-heading">
-              Vault of Archived Records ({filteredCertificates.length})
+              Vault of Archived Records ({totalCerts})
             </h2>
           </div>
           <p className="certificate-vault__hint">
-            Select any framed document to inspect it full-screen.
+            Drag, swipe, or use the antique arrows to glide across records — click any frame to inspect full-screen.
           </p>
         </div>
 
@@ -291,69 +511,175 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
               role="tab"
               aria-selected={selectedCategory === cat.id}
               className={`cert-filter-btn ${selectedCategory === cat.id ? 'is-active' : ''}`}
-              onClick={() => setSelectedCategory(cat.id)}
+              onClick={() => handleSelectCategory(cat.id)}
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            ref={gridRef}
-            key={selectedCategory}
-            className="certificate-grid"
-            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.28, ease: ARCHIVE_EASE }}
+        {totalCerts === 0 ? (
+          <div className="cert-carousel-empty">
+            <p>No archived certificates match this category.</p>
+          </div>
+        ) : (
+          <div
+            className="cert-carousel-shell"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Archived Certificates Carousel"
+            tabIndex={0}
+            onKeyDown={handleCarouselKeyDown}
           >
-            {filteredCertificates.map((cert) => (
-              <ParchmentPlate key={cert.id} reducedMotion={reducedMotion} maxTilt={3.2}>
-                <article className="cert-frame-card manuscript-hover-gold">
-                  <AnimatedFiligreeCorner
-                    position="top-left"
-                    className="cert-frame-card__corner cert-frame-card__corner--tl"
-                    reducedMotion={reducedMotion}
-                  />
-                  <AnimatedFiligreeCorner
-                    position="bottom-right"
-                    className="cert-frame-card__corner cert-frame-card__corner--br"
-                    reducedMotion={reducedMotion}
-                  />
-
-                  <button
-                    type="button"
-                    className="cert-frame-card__preview"
-                    onClick={() => onInspectCertificate(cert, filteredCertificates)}
-                    aria-label={`Inspect certificate: ${cert.title}`}
+            {/* Carousel Stage Viewport (permanently mounted so ResizeObserver never detaches) */}
+            <div
+              ref={viewportRef}
+              className="cert-carousel-viewport"
+              onPointerDown={handlePointerDown}
+              onDragStart={(e) => e.preventDefault()}
+            >
+              <motion.div
+                key={selectedCategory}
+                initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: ARCHIVE_EASE }}
+              >
+                  <div
+                    ref={trackRef}
+                    className="cert-carousel-track"
+                    style={{
+                      gap: `${layout.gap}px`,
+                      transform: `translate3d(${layout.trackX}px, 0, 0)`,
+                    }}
                   >
-                    <img
-                      src={cert.imageSrc}
-                      alt={cert.title}
-                      loading="lazy"
-                      className="cert-frame-card__img"
-                    />
-                    <span className="cert-frame-card__hover">
-                      <Eye size={15} aria-hidden="true" />
-                      <span>Inspect Record</span>
-                    </span>
-                  </button>
+                    {filteredCertificates.map((cert, idx) => {
+                      const isFocused = idx === safeIndex;
+                      const dist = Math.abs(idx - safeIndex);
+                      return (
+                        <div
+                          key={cert.id}
+                          className={`cert-carousel-slide ${isFocused ? 'is-focused' : ''} ${
+                            dist >= 2 ? 'is-distant' : ''
+                          }`}
+                          style={{
+                            width: `${layout.cardWidth}px`,
+                            flexBasis: `${layout.cardWidth}px`,
+                          }}
+                        >
+                          <ParchmentPlate
+                            reducedMotion={reducedMotion}
+                            maxTilt={isFocused ? 3.2 : 1.6}
+                          >
+                            <article
+                              className={`cert-frame-card manuscript-hover-gold ${
+                                isFocused ? 'is-active-frame' : ''
+                              }`}
+                            >
+                              <AnimatedFiligreeCorner
+                                position="top-left"
+                                className="cert-frame-card__corner cert-frame-card__corner--tl"
+                                reducedMotion={reducedMotion}
+                              />
+                              <AnimatedFiligreeCorner
+                                position="bottom-right"
+                                className="cert-frame-card__corner cert-frame-card__corner--br"
+                                reducedMotion={reducedMotion}
+                              />
 
-                  <div className="cert-frame-card__body">
-                    <div className="cert-frame-card__meta">
-                      <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
-                      {cert.badge && <span className="cert-frame-card__badge">{cert.badge}</span>}
-                    </div>
-                    <h3 className="cert-frame-card__title">{cert.title}</h3>
-                    <p className="cert-frame-card__issuer">{cert.issuer}</p>
-                    <p className="cert-frame-card__date">{cert.date}</p>
+                              <button
+                                type="button"
+                                className="cert-frame-card__preview"
+                                onClick={() => handleCardInspect(cert, idx)}
+                                aria-label={`Inspect certificate: ${cert.title}`}
+                              >
+                                <img
+                                  src={cert.imageSrc}
+                                  alt={cert.title}
+                                  loading="lazy"
+                                  decoding="async"
+                                  draggable={false}
+                                  className="cert-frame-card__img"
+                                />
+                                <span className="cert-frame-card__hover">
+                                  <Eye size={14} aria-hidden="true" />
+                                  <span>Inspect Record</span>
+                                </span>
+                              </button>
+
+                              <div className="cert-frame-card__body">
+                                <div className="cert-frame-card__meta">
+                                  <span className="cert-frame-card__cat">{cert.categoryLabel}</span>
+                                  {cert.badge && (
+                                    <span className="cert-frame-card__badge">{cert.badge}</span>
+                                  )}
+                                </div>
+                                <h3 className="cert-frame-card__title">{cert.title}</h3>
+                                <p className="cert-frame-card__issuer">{cert.issuer}</p>
+                                <p className="cert-frame-card__date">{cert.date}</p>
+                              </div>
+                            </article>
+                          </ParchmentPlate>
+                        </div>
+                      );
+                    })}
                   </div>
-                </article>
-              </ParchmentPlate>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+                </motion.div>
+            </div>
+
+            {/* Navigation Controls, Position Counter & Slim Progress Rail */}
+            <div className="cert-carousel-controls">
+              <button
+                type="button"
+                className="cert-carousel-arrow"
+                onClick={() => stepCarousel(-1)}
+                disabled={safeIndex <= 0}
+                aria-label="Previous certificate"
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+
+              <div className="cert-carousel-status">
+                <div className="cert-carousel-counter" aria-live="polite">
+                  <span className="cert-carousel-counter__cur">{padTwo(safeIndex + 1)}</span>
+                  <span className="cert-carousel-counter__sep">/</span>
+                  <span className="cert-carousel-counter__tot">{padTwo(totalCerts)}</span>
+                </div>
+
+                <div className="cert-carousel-progress" aria-hidden="true">
+                  <div
+                    className="cert-carousel-progress__fill"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+
+                {totalCerts > 1 && (
+                  <div className="cert-carousel-dots" role="group" aria-label="Jump to record">
+                    {filteredCertificates.map((cert, idx) => (
+                      <button
+                        key={cert.id}
+                        type="button"
+                        className={`cert-carousel-dot ${idx === safeIndex ? 'is-active' : ''}`}
+                        onClick={() => setActiveIndex(idx)}
+                        aria-label={`Focus record ${idx + 1}: ${cert.title}`}
+                        aria-pressed={idx === safeIndex}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="cert-carousel-arrow"
+                onClick={() => stepCarousel(1)}
+                disabled={safeIndex >= totalCerts - 1}
+                aria-label="Next certificate"
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
