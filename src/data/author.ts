@@ -59,9 +59,9 @@ export const CHAPTERS: ChapterMeta[] = [
     number: 3,
     title: "Chapter III — The Worlds I've Built",
     subtitle: 'Projects and Engineering',
-    folioLabel: 'Folio III · Five Gateways',
+    folioLabel: 'Folio III · Six Gateways',
     archivistWhisper:
-      'Here the ink deepens. Beyond these five engraved portals lie living systems—each crafted to solve a real, stubborn problem.',
+      'Here the ink deepens. Beyond these six engraved portals lie living systems—each crafted to solve a real, stubborn problem.',
   },
   {
     id: 'milestones',

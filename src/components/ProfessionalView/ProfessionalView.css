@@ -291,6 +291,20 @@
   color: var(--ink-muted);
 }
 
+.pro-project-status {
+  font-style: normal;
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(124, 35, 28, 0.12);
+  border: 1px solid rgba(124, 35, 28, 0.32);
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wax-crimson);
+  font-weight: 700;
+}
+
 .pro-project-row__desc {
   margin: 0.25rem 0;
   font-size: 0.95rem;

@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 490px;
+  min-height: 516px;
   padding: 0.75rem 0;
   overflow: hidden;
   perspective: 1400px;
@@ -29,8 +29,8 @@
 
 .portal-carousel-stage {
   position: relative;
-  width: min(320px, 82vw);
-  height: 468px;
+  width: min(326px, 82vw);
+  height: 492px;
   transform-style: preserve-3d;
 }
 
@@ -107,7 +107,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 1.35rem 1rem 0.9rem;
+  padding: 1.15rem 0.95rem 0.75rem;
   border: none;
   background: transparent;
   color: var(--parchment-light);
@@ -119,6 +119,19 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-bright);
+}
+
+.portal-gateway__status {
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 3px;
+  background: rgba(124, 35, 28, 0.28);
+  border: 1px solid rgba(200, 150, 62, 0.42);
+  font-family: var(--font-heading);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--parchment-highlight);
 }
 
 .portal-gateway__arch {
@@ -147,7 +160,8 @@
   background: radial-gradient(circle, rgba(92, 148, 122, 0.32) 0%, transparent 72%);
 }
 
-.portal-gateway--forge .portal-gateway__aura {
+.portal-gateway--forge .portal-gateway__aura,
+.portal-gateway--constellation .portal-gateway__aura {
   background: radial-gradient(circle, rgba(229, 168, 72, 0.32) 0%, transparent 72%);
 }
 
@@ -251,20 +265,30 @@
   font-weight: 700;
 }
 
+.portal-gateway__direct-row {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(200, 150, 62, 0.25);
+  background: rgba(12, 8, 5, 0.8);
+}
+
 .portal-gateway__direct-link {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.52rem;
-  border-top: 1px solid rgba(200, 150, 62, 0.25);
-  background: rgba(12, 8, 5, 0.8);
+  padding: 0.52rem 0.4rem;
   font-family: var(--font-heading);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--parchment-warm);
+}
+
+.portal-gateway__direct-link + .portal-gateway__direct-link {
+  border-left: 1px solid rgba(200, 150, 62, 0.22);
 }
 
 .portal-gateway__direct-link:hover {
@@ -332,12 +356,12 @@
 
 @media (max-width: 680px) {
   .portal-carousel-shell {
-    min-height: 448px;
+    min-height: 476px;
   }
 
   .portal-carousel-stage {
-    width: min(290px, 78vw);
-    height: 432px;
+    width: min(296px, 80vw);
+    height: 458px;
   }
 
   .portal-gateway {

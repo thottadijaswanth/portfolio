@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Award,
   BookOpen,
+  Download,
   ExternalLink,
   Eye,
   FileDown,
@@ -188,6 +189,9 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
                   <div className="pro-project-row__head">
                     <h3>{proj.name}</h3>
                     <span>{proj.category}</span>
+                    {proj.status && (
+                      <em className="pro-project-status">{proj.status}</em>
+                    )}
                   </div>
                   <p className="pro-project-row__desc">{proj.overview}</p>
                   <p className="pro-project-row__stack">
@@ -205,6 +209,28 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
                     >
                       <ExternalLink size={13} />
                       <span>{proj.liveLabel || 'Live Demo'}</span>
+                    </a>
+                  )}
+                  {proj.apkUrl && (
+                    <a
+                      href={proj.apkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pro-mini-btn pro-mini-btn--primary"
+                    >
+                      <Download size={13} />
+                      <span>{proj.apkLabel || 'Download APK'}</span>
+                    </a>
+                  )}
+                  {proj.githubUrl && (
+                    <a
+                      href={proj.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pro-mini-btn"
+                    >
+                      <GitHubGlyph size={13} />
+                      <span>GitHub</span>
                     </a>
                   )}
                   <button

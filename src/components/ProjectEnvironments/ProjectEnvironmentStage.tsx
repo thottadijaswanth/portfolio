@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { CompileXScene } from './CompileXScene';
 import { DataLensScene } from './DataLensScene';
+import { DotlinkScene } from './DotlinkScene';
 import { MemoirScene } from './MemoirScene';
 import { ResumeCraftScene } from './ResumeCraftScene';
 import { ResumeIQScene } from './ResumeIQScene';
@@ -32,6 +33,8 @@ export const ProjectEnvironmentStage: React.FC<ProjectEnvironmentStageProps> = (
         return <ResumeIQScene reducedMotion={reducedMotion} replayToken={replayToken} />;
       case 'resumecraft':
         return <ResumeCraftScene reducedMotion={reducedMotion} replayToken={replayToken} />;
+      case 'dotlink':
+        return <DotlinkScene reducedMotion={reducedMotion} replayToken={replayToken} />;
       default:
         return null;
     }

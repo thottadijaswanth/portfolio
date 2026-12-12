@@ -47,6 +47,12 @@ import dl12 from '../assets/projects/datalens/12-screenshot-2026-12-12-012722.we
 import dl13 from '../assets/projects/datalens/13-screenshot-2026-12-12-012729.webp';
 import dl14 from '../assets/projects/datalens/14-screenshot-2026-12-12-012735.webp';
 
+// Dotlink screenshots
+import dot1 from '../assets/projects/dotlink/01-home-screen.png';
+import dot2 from '../assets/projects/dotlink/02-game-screen.png';
+import dot3 from '../assets/projects/dotlink/03-level-selection.png';
+import dot4 from '../assets/projects/dotlink/04-daily-challenge.png';
+
 /**
  * Centralized project registry.
  * Update liveUrl or githubUrl here without touching any UI components.
@@ -218,6 +224,58 @@ export const PROJECTS: ProjectEntry[] = [
       { src: dl12, alt: 'DataLens model evaluation comparison and confusion matrix', caption: 'Model Evaluation Comparison & Feature Importance' },
       { src: dl13, alt: 'DataLens report generation view', caption: 'Analytical Report Generation' },
       { src: dl14, alt: 'DataLens platform settings and FastAPI diagnostics', caption: 'Platform Settings & Operating Modes' },
+    ],
+  },
+  {
+    id: 'dotlink',
+    roman: 'VI',
+    name: 'DOTLINK',
+    tagline: 'An Endless Offline Logic Puzzle Experience',
+    category: 'Mobile Development · Game Engineering · Algorithm Design',
+    status: 'In Development',
+    overview:
+      'An offline-first Android puzzle game powered by procedural generation, intelligent puzzle validation, and deterministic level creation. Designed to deliver 10,000+ playable challenges with continuous progression while maintaining a lightweight mobile experience.',
+    problem:
+      'Storing thousands of manually crafted grid puzzles bloats mobile bundles, risks duplicate boards or unsolvable layouts, and disrupts offline replayability when progression or daily modes rely on remote servers.',
+    solution:
+      'Combines Mulberry32 deterministic seeding, Backbite Hamiltonian and Multi-Seed Warnsdorff partitioning, canonical 64-bit layout fingerprinting, and an MRV constraint-pruning backtracking solver inside a custom Flutter CustomPainter board persisted locally via SharedPreferences.',
+    highlights: [
+      '10,000+ Procedurally Generated Levels',
+      'Intelligent Puzzle Validation',
+      'Deterministic Level Generation',
+      'Offline-First Mobile Architecture',
+    ],
+    features: [
+      'Procedural level generation supporting 10,000+ Classic levels and dynamic Endless levels (10,001+) using deterministic Mulberry32 seeds and duplicate fingerprint filtering',
+      'Intelligent MRV backtracking puzzle solver validating solvability, orthogonal path non-intersection, and grid coverage constraints',
+      'Adaptive progressive difficulty curves scaling grid dimensions and path complexity from Beginner to Endless tiers',
+      '100% offline-first experience with SharedPreferences progress persistence, local audio feedback, and date-seeded Daily Challenge & Time Trial modes',
+      'Smooth touch-based orthogonal path drawing on CustomPainter with retracing, undo history, and instant restart controls',
+      'Locally managed 5/5 Daily Hint system resetting at local midnight with zero backend or account requirements',
+    ],
+    stack: [
+      'Flutter',
+      'Dart',
+      'CustomPainter',
+      'Flutter AnimationController',
+      'Android SDK',
+      'Procedural Generation',
+      'Backtracking Algorithms',
+      'Constraint Solving',
+      'Local Storage',
+      'Git',
+      'GitHub',
+    ],
+    liveUrl: null,
+    apkUrl: 'https://github.com/thottadijaswanth/dotlink/releases/tag/v1.0.0',
+    apkLabel: 'Download APK (v1.0.0)',
+    githubUrl: 'https://github.com/thottadijaswanth/dotlink',
+    portalMotif: 'constellation',
+    screenshots: [
+      { src: dot1, alt: 'Dotlink mobile home screen showing current level progress and modes', caption: 'Home Screen — Progress, Daily Challenge & Endless Modes' },
+      { src: dot2, alt: 'Dotlink 5x5 gameplay board connecting matching colored dots', caption: 'Gameplay Board — Orthogonal CustomPainter Path Drawing' },
+      { src: dot3, alt: 'Dotlink level selection packs organized by progressive difficulty tiers', caption: 'Progressive Level Packs — 10,000+ Procedural Tiers' },
+      { src: dot4, alt: 'Dotlink deterministic daily challenge screen showing 7x7 grid and seed number', caption: 'Offline Daily Challenge — Deterministic Date Seed & Streak' },
     ],
   },
 ];

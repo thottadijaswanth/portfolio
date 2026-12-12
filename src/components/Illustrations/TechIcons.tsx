@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  siAndroid,
   siC,
   siCplusplus,
   siDart,
@@ -38,6 +39,7 @@ const SIMPLE_ICON_MAP: Record<string, { path: string; title: string }> = {
   FastAPI: siFastapi,
   Flutter: siFlutter,
   Dart: siDart,
+  'Android SDK': siAndroid,
   Git: siGit,
   GitHub: siGithub,
   Docker: siDocker,
@@ -183,6 +185,63 @@ export const TechIcon: React.FC<TechIconProps> = ({
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true" className={className}>
           <path d="M4 6h16M4 11h11M4 16h8" />
           <path d="M16 14l2.5 2.5L21 14M16 20l2.5-2.5L21 20" />
+        </svg>
+      );
+
+    case 'CustomPainter':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+          <rect x="3" y="3" width="18" height="18" rx="2.5" />
+          <path d="M7 8h5v8h5" />
+          <circle cx="7" cy="8" r="1.5" fill="currentColor" />
+          <circle cx="17" cy="16" r="1.5" fill="currentColor" />
+        </svg>
+      );
+
+    case 'Flutter AnimationController':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 9v4l2.5 2.5M9.5 2.5h5" />
+        </svg>
+      );
+
+    case 'Procedural Generation':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true" className={className}>
+          <rect x="3" y="3" width="7.5" height="7.5" rx="1.2" />
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.2" />
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.2" />
+          <path d="M14 14h6.5v6.5" />
+          <circle cx="17.25" cy="17.25" r="1.5" fill="currentColor" />
+        </svg>
+      );
+
+    case 'Backtracking Algorithms':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+          <circle cx="6" cy="6" r="2" />
+          <circle cx="18" cy="6" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="18" cy="18" r="2" />
+          <path d="M8 6h4v4M14 12h4v4M10 12H6v5l-2-2" />
+        </svg>
+      );
+
+    case 'Constraint Solving':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16M15 4v16M3 9.5h18M3 14.5h18" strokeOpacity="0.45" />
+          <path d="M7.5 12l2.5 2.5L16.5 8" />
+        </svg>
+      );
+
+    case 'Local Storage':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+          <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z" />
+          <path d="M8 4v6h8V4M8 15h8" />
         </svg>
       );
 

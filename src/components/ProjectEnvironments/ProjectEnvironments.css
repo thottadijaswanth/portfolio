@@ -474,13 +474,63 @@
   50% { opacity: 0; }
 }
 
+/* === 6. Dotlink Procedural Grid Lab === */
+.dlk-scene {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 0.95rem;
+  align-items: center;
+}
+
+.dlk-board-frame {
+  border-radius: 6px;
+  border: 1px solid rgba(200, 150, 62, 0.36);
+  background: rgba(14, 10, 7, 0.9);
+  padding: 0.45rem;
+}
+
+.dlk-grid-svg {
+  width: 100%;
+  height: auto;
+}
+
+.dlk-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.dlk-metric-card {
+  padding: 0.52rem 0.72rem;
+  border-radius: 4px;
+  border: 1px solid rgba(200, 150, 62, 0.28);
+  background: rgba(245, 230, 196, 0.08);
+  font-size: 0.82rem;
+}
+
+.dlk-metric-card strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  margin-bottom: 0.12rem;
+}
+
 @media (max-width: 720px) {
   .cx-scene,
   .dl-scene,
   .dl-charts-panel,
   .riq-scene,
-  .rc-scene {
+  .rc-scene,
+  .dlk-scene {
     grid-template-columns: 1fr;
+  }
+
+  .dlk-board-frame {
+    max-width: 210px;
+    margin: 0 auto;
   }
 
   .cx-sidebar {

@@ -60,17 +60,21 @@ export interface ProjectEntry {
   name: string;
   tagline: string;
   category: string;
+  status?: string;
   overview: string;
   problem: string;
   solution: string;
+  highlights?: string[];
   features: string[];
   stack: string[];
   languages?: string[];
   liveUrl: string | null;
   liveLabel?: string;
+  apkUrl?: string | null;
+  apkLabel?: string;
   githubUrl: string | null;
   screenshots: ProjectScreenshot[];
-  portalMotif: 'crystal' | 'scroll' | 'vault' | 'forge' | 'prism';
+  portalMotif: 'crystal' | 'scroll' | 'vault' | 'forge' | 'prism' | 'constellation';
 }
 
 export type CertificateCategory =

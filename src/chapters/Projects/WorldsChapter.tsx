@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Compass, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, Download, ExternalLink } from 'lucide-react';
 import { PROJECTS } from '../../data/projects';
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
 import {
@@ -8,7 +8,7 @@ import {
   KineticHeading,
   ParchmentPlate,
 } from '../../motion/MotionPrimitives';
-import { PortalArchway } from '../../components/Illustrations/OrnamentalSvg';
+import { GitHubGlyph, PortalArchway } from '../../components/Illustrations/OrnamentalSvg';
 import { TechIcon } from '../../components/Illustrations/TechIcons';
 import { ProjectShowcase } from '../../components/ProjectShowcase/ProjectShowcase';
 import './WorldsChapter.css';
@@ -151,7 +151,7 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
             </header>
 
             <p className="worlds-intro">
-              Five engraved portals revolve within this sanctum. Swipe, drag, or turn the orbital controls to summon a gateway to the center—then step through to explore its live engineered world.
+              Six engraved portals revolve within this sanctum. Swipe, drag, or turn the orbital controls to summon a gateway to the center—then step through to explore its live engineered world.
             </p>
 
             {/* 3D Perspective Horizontal Portal Carousel */}
@@ -183,16 +183,24 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
 
                   const xStep = isMobileViewport ? 74 : 66;
                   const translateX = offset * xStep;
-                  const scale = isCenter ? 1 : absOffset === 1 ? 0.8 : 0.64;
+                  const scale = isCenter ? 1 : absOffset === 1 ? 0.8 : absOffset === 2 ? 0.64 : 0.52;
                   const rotateY = reducedMotion ? 0 : offset * -20;
-                  const opacity = isCenter ? 1 : absOffset === 1 ? (isMobileViewport ? 0.32 : 0.72) : 0.25;
+                  const opacity = isCenter
+                    ? 1
+                    : absOffset === 1
+                      ? isMobileViewport
+                        ? 0.32
+                        : 0.72
+                      : absOffset === 2
+                        ? 0.22
+                        : 0;
                   const zIndex = 10 - absOffset * 3;
 
                   return (
                     <motion.div
                       key={project.id}
                       className={`portal-carousel-slide ${isCenter ? 'is-center' : 'is-wing'}`}
-                      style={{ zIndex }}
+                      style={{ zIndex, pointerEvents: absOffset >= 3 ? 'none' : 'auto' }}
                       initial={false}
                       animate={{
                         x: `${translateX}%`,
@@ -237,6 +245,9 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
                             <span className="portal-gateway__crest">
                               Portal {project.roman}
                             </span>
+                            {project.status && (
+                              <span className="portal-gateway__status">{project.status}</span>
+                            )}
 
                             <div className="portal-gateway__arch">
                               <span className="portal-gateway__aura" aria-hidden="true" />
@@ -272,16 +283,42 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
                             </span>
                           </button>
 
-                          {isCenter && project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="portal-gateway__direct-link"
-                            >
-                              <ExternalLink size={13} aria-hidden="true" />
-                              <span>{project.liveLabel || 'Live Demo'}</span>
-                            </a>
+                          {isCenter && (project.liveUrl || project.apkUrl || project.githubUrl) && (
+                            <div className="portal-gateway__direct-row">
+                              {project.liveUrl && (
+                                <a
+                                  href={project.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="portal-gateway__direct-link"
+                                >
+                                  <ExternalLink size={13} aria-hidden="true" />
+                                  <span>{project.liveLabel || 'Live Demo'}</span>
+                                </a>
+                              )}
+                              {project.apkUrl && (
+                                <a
+                                  href={project.apkUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="portal-gateway__direct-link"
+                                >
+                                  <Download size={13} aria-hidden="true" />
+                                  <span>{project.apkLabel || 'Download APK'}</span>
+                                </a>
+                              )}
+                              {project.githubUrl && (
+                                <a
+                                  href={project.githubUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="portal-gateway__direct-link"
+                                >
+                                  <GitHubGlyph size={13} />
+                                  <span>GitHub</span>
+                                </a>
+                              )}
+                            </div>
                           )}
                         </article>
                       </ParchmentPlate>
@@ -300,7 +337,7 @@ export const WorldsChapter: React.FC<WorldsChapterProps> = ({
               </button>
             </div>
 
-            {/* Five-Seal Selector Dock & Center World Summary */}
+            {/* Portal Seal Selector Dock & Center World Summary */}
             <div className="portal-dock-panel">
               <div className="portal-dock-tabs" role="tablist" aria-label="Select project portal">
                 {PROJECTS.map((item, idx) => {

@@ -175,7 +175,7 @@ export const SkillSigil: React.FC<{
 };
 
 export const PortalArchway: React.FC<{
-  motif: 'crystal' | 'scroll' | 'vault' | 'forge' | 'prism';
+  motif: 'crystal' | 'scroll' | 'vault' | 'forge' | 'prism' | 'constellation';
   className?: string;
 }> = ({ motif, className = '' }) => {
   return (
@@ -276,6 +276,23 @@ export const PortalArchway: React.FC<{
             fillOpacity="0.16"
           />
           <path d="M90 72 L98 136 M48 114 L74 106 M108 106 L134 118 M104 114 L132 132" stroke="currentColor" strokeWidth="1" />
+        </g>
+      )}
+      {motif === 'constellation' && (
+        <g className="portal-motif portal-motif--constellation">
+          <circle cx="90" cy="112" r="41" stroke="currentColor" strokeWidth="0.85" strokeOpacity="0.42" strokeDasharray="4 4" className="portal-spin-slow" />
+          <rect x="60" y="82" width="60" height="60" rx="4" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" />
+          <line x1="80" y1="82" x2="80" y2="142" stroke="currentColor" strokeWidth="0.65" strokeOpacity="0.28" />
+          <line x1="100" y1="82" x2="100" y2="142" stroke="currentColor" strokeWidth="0.65" strokeOpacity="0.28" />
+          <line x1="60" y1="102" x2="120" y2="102" stroke="currentColor" strokeWidth="0.65" strokeOpacity="0.28" />
+          <line x1="60" y1="122" x2="120" y2="122" stroke="currentColor" strokeWidth="0.65" strokeOpacity="0.28" />
+          {/* Non-intersecting orthogonal paths */}
+          <path d="M70 92 H110 V112" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M70 112 V132 H110" stroke="#e5bb68" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="70" cy="92" r="4.5" fill="currentColor" />
+          <circle cx="110" cy="112" r="4.5" fill="currentColor" />
+          <circle cx="70" cy="112" r="4.5" fill="#7c231c" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="110" cy="132" r="4.5" fill="#7c231c" stroke="currentColor" strokeWidth="1.2" />
         </g>
       )}
     </svg>

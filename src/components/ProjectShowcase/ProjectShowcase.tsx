@@ -4,8 +4,10 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Download,
   ExternalLink,
   Maximize2,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
@@ -17,7 +19,7 @@ import {
 } from '../../motion/MotionPrimitives';
 import { ProjectEntry } from '../../types/portfolio';
 import { useModalA11y } from '../../utils/a11y';
-import { PortalArchway } from '../Illustrations/OrnamentalSvg';
+import { GitHubGlyph, PortalArchway } from '../Illustrations/OrnamentalSvg';
 import { TechIcon } from '../Illustrations/TechIcons';
 import { ProjectEnvironmentStage } from '../ProjectEnvironments/ProjectEnvironmentStage';
 import './ProjectShowcase.css';
@@ -279,9 +281,14 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               </div>
 
               <div className="project-hero__info">
-                <p className="project-hero__kicker">
-                  World {project.roman} · {project.category}
-                </p>
+                <div className="project-hero__kicker-row">
+                  <p className="project-hero__kicker">
+                    World {project.roman} · {project.category}
+                  </p>
+                  {project.status && (
+                    <span className="project-hero__status">{project.status}</span>
+                  )}
+                </div>
                 <KineticHeading
                   text={project.name}
                   as="h2"
@@ -290,17 +297,41 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 />
                 <p className="project-hero__tagline">{project.tagline}</p>
 
-                {project.liveUrl && (
+                {(project.liveUrl || project.apkUrl || project.githubUrl) && (
                   <div className="project-hero__actions">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-action-primary"
-                    >
-                      <ExternalLink size={16} aria-hidden="true" />
-                      <span>{project.liveLabel || 'Live Demo'}</span>
-                    </a>
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-primary"
+                      >
+                        <ExternalLink size={16} aria-hidden="true" />
+                        <span>{project.liveLabel || 'Live Demo'}</span>
+                      </a>
+                    )}
+                    {project.apkUrl && (
+                      <a
+                        href={project.apkUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-primary"
+                      >
+                        <Download size={16} aria-hidden="true" />
+                        <span>{project.apkLabel || 'Download APK'}</span>
+                      </a>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-action-secondary"
+                      >
+                        <GitHubGlyph size={16} />
+                        <span>View on GitHub</span>
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
@@ -312,6 +343,22 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
               projectName={project.name}
               reducedMotion={reducedMotion}
             />
+
+            {project.highlights && project.highlights.length > 0 && (
+              <section className="project-highlights" aria-label="Technical highlights">
+                <h3 className="project-highlights__heading manuscript-heading">
+                  Technical Highlights
+                </h3>
+                <ul className="project-highlights__grid">
+                  {project.highlights.map((highlight) => (
+                    <li key={highlight} className="project-highlight-pill manuscript-hover-gold">
+                      <Sparkles size={14} aria-hidden="true" />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <AnimatedEngravedDivider width="100%" reducedMotion={reducedMotion} />
 
