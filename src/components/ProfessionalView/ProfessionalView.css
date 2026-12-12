@@ -152,6 +152,32 @@
   text-transform: uppercase;
 }
 
+.pro-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.pro-jump-btn {
+  padding: 0.34rem 0.78rem;
+  border-radius: 3px;
+  border: 1px solid rgba(98, 71, 48, 0.36);
+  background: rgba(255, 248, 232, 0.65);
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-deep);
+  transition: background-color var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.pro-jump-btn:hover {
+  background: var(--ink-deep);
+  border-color: var(--ink-black);
+  color: var(--parchment-highlight);
+}
+
 .pro-two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

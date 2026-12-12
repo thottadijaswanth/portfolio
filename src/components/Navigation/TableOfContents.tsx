@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Compass, Briefcase } from 'lucide-react';
 import { AUTHOR_PROFILE, CHAPTERS } from '../../data/author';
@@ -7,6 +7,7 @@ import {
   AnimatedEngravedDivider,
   AnimatedFiligreeCorner,
 } from '../../motion/MotionPrimitives';
+import { useModalA11y } from '../../utils/a11y';
 import { ChapterId } from '../../types/portfolio';
 import './TableOfContents.css';
 
@@ -27,6 +28,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
   onClose,
   reducedMotion = false,
 }) => {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useModalA11y(isOpen, panelRef);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -51,6 +55,8 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           transition={{ duration: 0.22 }}
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             className="toc-panel parchment-surface"
             onClick={(e) => e.stopPropagation()}
             initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}

@@ -16,6 +16,7 @@ import {
   KineticHeading,
 } from '../../motion/MotionPrimitives';
 import { ProjectEntry } from '../../types/portfolio';
+import { useModalA11y } from '../../utils/a11y';
 import { PortalArchway } from '../Illustrations/OrnamentalSvg';
 import { TechIcon } from '../Illustrations/TechIcons';
 import { ProjectEnvironmentStage } from '../ProjectEnvironments/ProjectEnvironmentStage';
@@ -43,7 +44,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
   const [zoomOpen, setZoomOpen] = useState(false);
 
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  const galleryStageRef = useRef<HTMLDivElement | null>(null);
+  const shotTouchRef = useRef<{ x: number; y: number } | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useModalA11y(zoomOpen, lightboxRef);
 
   const currentIdx = allProjects.findIndex((p) => p.id === project.id);
   const prevProject = allProjects[(currentIdx - 1 + allProjects.length) % allProjects.length];
@@ -116,6 +122,33 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
 
   const currentShot = project.screenshots[activeShotIndex] || project.screenshots[0];
   const hasMultipleShots = project.screenshots.length > 1;
+
+  const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (touch) {
+      shotTouchRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
+
+  const handleGalleryTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!shotTouchRef.current || !hasMultipleShots) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - shotTouchRef.current.x;
+    const dy = touch.clientY - shotTouchRef.current.y;
+    shotTouchRef.current = null;
+
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      e.stopPropagation();
+      if (dx < 0) {
+        setShotDir(1);
+        setActiveShotIndex((i) => (i + 1) % project.screenshots.length);
+      } else {
+        setShotDir(-1);
+        setActiveShotIndex((i) => (i - 1 + project.screenshots.length) % project.screenshots.length);
+      }
+    }
+  };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const touch = e.touches[0];
@@ -361,7 +394,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
                 </button>
               </div>
 
-              <div className="project-gallery__stage">
+              <div
+                ref={galleryStageRef}
+                className="project-gallery__stage"
+                onTouchStart={handleGalleryTouchStart}
+                onTouchEnd={handleGalleryTouchEnd}
+              >
                 <AnimatedFiligreeCorner
                   position="top-left"
                   className="gallery-corner gallery-corner--tl"
@@ -501,7 +539,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({
           aria-label={`${project.name} screenshot viewer`}
           onClick={() => setZoomOpen(false)}
         >
-          <div className="screenshot-lightbox__inner" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={lightboxRef}
+            tabIndex={-1}
+            className="screenshot-lightbox__inner"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="screenshot-lightbox__bar">
               <span>
                 {project.name} · Plate {activeShotIndex + 1} / {project.screenshots.length} —{' '}

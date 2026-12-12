@@ -134,7 +134,7 @@ export const PROJECTS: ProjectEntry[] = [
     ],
     stack: ['Flutter', 'Dart', 'Google Drive API', 'Android', 'Windows'],
     liveUrl: 'https://github.com/thottadijaswanth/Memoir/releases/tag/v2.0.0',
-    liveLabel: 'Live Demo (v2.0.0)',
+    liveLabel: 'Download Release (v2.0.0)',
     githubUrl: null,
     portalMotif: 'vault',
     screenshots: [

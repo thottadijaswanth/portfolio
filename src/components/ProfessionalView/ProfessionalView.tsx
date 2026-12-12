@@ -106,8 +106,29 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
 
         <EngravedDivider width="100%" />
 
+        {/* Quick Section Jump Bar */}
+        <nav className="pro-jump-nav" aria-label="Dossier sections">
+          {[
+            { id: 'pro-lineage', label: 'Education & Experience' },
+            { id: 'pro-skills', label: 'Technical Skills' },
+            { id: 'pro-projects', label: 'Projects' },
+            { id: 'pro-certs', label: 'Achievements & Certificates' },
+          ].map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              className="pro-jump-btn"
+              onClick={() =>
+                document.getElementById(sec.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+            >
+              {sec.label}
+            </button>
+          ))}
+        </nav>
+
         {/* Education & Experience */}
-        <div className="pro-two-col">
+        <div id="pro-lineage" className="pro-two-col">
           <section className="pro-section">
             <h2 className="pro-section__title manuscript-heading">Education</h2>
             <ul className="pro-list">
@@ -145,7 +166,7 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
         </div>
 
         {/* Technical Skills */}
-        <section className="pro-section">
+        <section id="pro-skills" className="pro-section">
           <h2 className="pro-section__title manuscript-heading">Technical Skills</h2>
           <div className="pro-skills-grid">
             {SKILL_SECTIONS.map((sec) => (
@@ -158,7 +179,7 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
         </section>
 
         {/* Featured Projects */}
-        <section className="pro-section">
+        <section id="pro-projects" className="pro-section">
           <h2 className="pro-section__title manuscript-heading">Featured Projects</h2>
           <div className="pro-projects-list">
             {PROJECTS.map((proj) => (
@@ -201,7 +222,7 @@ export const ProfessionalView: React.FC<ProfessionalViewProps> = ({
         </section>
 
         {/* Verified Achievements & Certificates */}
-        <section className="pro-section">
+        <section id="pro-certs" className="pro-section">
           <h2 className="pro-section__title manuscript-heading">
             Verified Achievements, Certifications &amp; Academic Honors
           </h2>

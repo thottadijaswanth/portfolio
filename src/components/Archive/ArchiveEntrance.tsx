@@ -300,12 +300,27 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
       <div className="cinematic-stage">
         <div ref={doorsRef} className="archive-sanctum-doors" aria-hidden="true">
           <div className="sanctum-arch-frame">
+            <div className="sanctum-seam-glow" />
             <div ref={leftDoorRef} className="sanctum-door sanctum-door--left">
               <div className="sanctum-door__panel" />
+              <svg className="sanctum-door__tracery" viewBox="0 0 160 360" fill="none">
+                <path d="M24 336V110C24 60 66 28 136 22V336Z" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.2" />
+                <path d="M36 322V120C36 78 72 52 124 46V322Z" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.9" />
+                <circle cx="80" cy="112" r="24" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1" />
+                <path d="M80 88V136M56 112H104" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.8" />
+                <line x1="24" y1="210" x2="136" y2="210" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1" />
+              </svg>
               <div className="sanctum-door__ring" />
             </div>
             <div ref={rightDoorRef} className="sanctum-door sanctum-door--right">
               <div className="sanctum-door__panel" />
+              <svg className="sanctum-door__tracery" viewBox="0 0 160 360" fill="none">
+                <path d="M136 336V110C136 60 94 28 24 22V336Z" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.2" />
+                <path d="M124 322V120C124 78 88 52 36 46V322Z" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.9" />
+                <circle cx="80" cy="112" r="24" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1" />
+                <path d="M80 88V136M56 112H104" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.8" />
+                <line x1="24" y1="210" x2="136" y2="210" stroke="currentColor" strokeOpacity="0.24" strokeWidth="1" />
+              </svg>
               <div className="sanctum-door__ring" />
             </div>
           </div>
@@ -315,7 +330,13 @@ export const ArchiveEntrance: React.FC<ArchiveEntranceProps> = ({
           ref={interiorRef}
           className={`archive-interior-aura ${reducedMotion ? 'is-visible' : ''}`}
           aria-hidden="true"
-        />
+        >
+          <svg className="archive-interior-mandala" viewBox="0 0 360 360" fill="none">
+            <circle cx="180" cy="180" r="158" stroke="#e7be6a" strokeOpacity="0.18" strokeWidth="1" strokeDasharray="4 6" />
+            <circle cx="180" cy="180" r="120" stroke="#c8963e" strokeOpacity="0.22" strokeWidth="1" />
+            <path d="M180 18 L187 173 L342 180 L187 187 L180 342 L173 187 L18 180 L173 173 Z" stroke="#e7be6a" strokeOpacity="0.15" strokeWidth="1" />
+          </svg>
+        </div>
 
         <div
           ref={tomeRef}

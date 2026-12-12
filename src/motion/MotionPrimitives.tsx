@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ARCHIVE_EASE, INK_EASE } from './archiveMotion';
 
@@ -236,7 +236,7 @@ interface ParchmentPlateProps {
 
 /**
  * Subtle pointer-reactive depth card for portraits, featured honors, and portals.
- * Uses only CSS transform to remain smooth on integrated graphics.
+ * Writes CSS variables via requestAnimationFrame to eliminate React state updates on pointer move.
  */
 export const ParchmentPlate: React.FC<ParchmentPlateProps> = ({
   children,
@@ -245,43 +245,59 @@ export const ParchmentPlate: React.FC<ParchmentPlateProps> = ({
   maxTilt = 4,
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (reducedMotion || e.pointerType !== 'mouse' || !ref.current) return;
-      const rect = ref.current.getBoundingClientRect();
-      const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.clientY - rect.top) / rect.height;
+      const el = ref.current;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
       const ry = (px - 0.5) * maxTilt * 2;
       const rx = (0.5 - py) * maxTilt * 2;
-      setTilt({ rx, ry, gx: px * 100, gy: py * 100, active: true });
+
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = 0;
+        el.classList.add('is-tilting');
+        el.style.setProperty('--tilt-rx', `${rx.toFixed(2)}deg`);
+        el.style.setProperty('--tilt-ry', `${ry.toFixed(2)}deg`);
+        el.style.setProperty('--glint-x', `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty('--glint-y', `${(py * 100).toFixed(1)}%`);
+        el.style.setProperty('--glint-opacity', '1');
+      });
     },
     [maxTilt, reducedMotion],
   );
 
   const handleLeave = useCallback(() => {
-    setTilt((prev) => ({ ...prev, rx: 0, ry: 0, active: false }));
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    const el = ref.current;
+    if (!el) return;
+    el.classList.remove('is-tilting');
+    el.style.setProperty('--tilt-rx', '0deg');
+    el.style.setProperty('--tilt-ry', '0deg');
+    el.style.setProperty('--glint-opacity', '0');
   }, []);
 
   return (
     <div
       ref={ref}
-      className={`parchment-plate-tilt ${className}`}
+      className={reducedMotion ? className : `parchment-plate-tilt ${className}`}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      style={
-        reducedMotion
-          ? undefined
-          : {
-              transform: `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-              transition: tilt.active
-                ? 'transform 120ms ease-out'
-                : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)',
-              '--glint-x': `${tilt.gx.toFixed(1)}%`,
-              '--glint-y': `${tilt.gy.toFixed(1)}%`,
-            } as React.CSSProperties
-      }
     >
       {children}
     </div>

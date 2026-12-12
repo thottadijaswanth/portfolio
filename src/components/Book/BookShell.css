@@ -16,9 +16,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem clamp(0.75rem, 2.5vw, 1.75rem);
-  background: rgba(16, 10, 6, 0.9);
-  border-bottom: 1px solid rgba(200, 150, 62, 0.28);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(16, 10, 6, 0.98) 0%, rgba(22, 14, 9, 0.95) 100%);
+  border-bottom: 1px solid rgba(200, 150, 62, 0.34);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .archive-topbar__left,
@@ -80,11 +80,12 @@
 
 .book-binding {
   position: relative;
-  padding: clamp(0.5rem, 1.5vw, 1rem);
+  padding: clamp(0.55rem, 1.5vw, 1.05rem);
   border-radius: 12px;
   background:
-    linear-gradient(145deg, #332013 0%, #1d120b 52%, #130b06 100%);
-  border: 1.5px solid rgba(200, 150, 62, 0.44);
+    radial-gradient(ellipse at 50% 0%, rgba(200, 150, 62, 0.12), transparent 52%),
+    linear-gradient(145deg, #372214 0%, #1d120b 52%, #110a05 100%);
+  border: 1.5px solid rgba(200, 150, 62, 0.48);
   box-shadow: var(--shadow-book);
 }
 
@@ -157,6 +158,11 @@
   perspective: 1900px;
   min-width: 0;
   overflow-x: clip;
+  border-radius: 6px;
+  box-shadow:
+    0 3px 0 0 #d4af70,
+    0 6px 0 0 #b88c4a,
+    0 9px 14px rgba(0, 0, 0, 0.45);
 }
 
 .book-spine-shadow {
@@ -265,32 +271,6 @@
   text-transform: uppercase;
   color: var(--wax-crimson);
   font-weight: 700;
-}
-
-.archivist-whisper__controls {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.whisper-audio-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.58rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid rgba(98, 71, 48, 0.4);
-  background: rgba(245, 230, 196, 0.65);
-  color: var(--ink-deep);
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.whisper-audio-btn:hover {
-  background: var(--ink-deep);
-  color: var(--parchment-highlight);
 }
 
 .folio-content {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
@@ -12,6 +12,7 @@ import {
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
 import { AnimatedFiligreeCorner } from '../../motion/MotionPrimitives';
 import { CertificateRecord } from '../../types/portfolio';
+import { useModalA11y } from '../../utils/a11y';
 import './CertificateViewer.css';
 
 interface CertificateViewerProps {
@@ -30,6 +31,9 @@ export const CertificateViewer: React.FC<CertificateViewerProps> = ({
   reducedMotion = false,
 }) => {
   const [zoomed, setZoomed] = useState(false);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useModalA11y(Boolean(certificate), panelRef);
 
   useEffect(() => {
     setZoomed(false);
@@ -82,6 +86,8 @@ export const CertificateViewer: React.FC<CertificateViewerProps> = ({
           transition={{ duration: 0.22 }}
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             className="cert-lightbox__panel parchment-surface"
             onClick={(e) => e.stopPropagation()}
             initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: 14 }}

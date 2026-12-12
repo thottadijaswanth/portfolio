@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers, Sparkles } from 'lucide-react';
+import { PROJECTS } from '../../data/projects';
 import { SKILL_SECTIONS } from '../../data/skills';
 import { ARCHIVE_EASE } from '../../motion/archiveMotion';
 import { ensureGsapPlugins, gsap } from '../../motion/gsapSetup';
@@ -65,12 +66,47 @@ export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
           },
         );
       }
+
+      const sigilStrokes = spreadRef.current?.querySelectorAll('.spell-folio__sigil path, .spell-folio__sigil circle');
+      if (sigilStrokes && sigilStrokes.length > 0) {
+        sigilStrokes.forEach((node) => {
+          if (node instanceof SVGGeometryElement) {
+            const len = node.getTotalLength();
+            gsap.fromTo(
+              node,
+              { strokeDasharray: len, strokeDashoffset: len },
+              { strokeDashoffset: 0, duration: 0.72, ease: 'power2.out' },
+            );
+          }
+        });
+      }
     }, spreadRef);
 
     return () => ctx.revert();
   }, [reducedMotion, selectedSchool]);
 
   const activeSkillItem = activeSection.items.find((i) => i.name === focusedSkill) || activeSection.items[0];
+
+  const matchingWorlds = useMemo(() => {
+    if (!activeSkillItem) return [];
+    const target = activeSkillItem.name.toLowerCase();
+    const aliasMap: Record<string, string[]> = {
+      nlp: ['natural language processing'],
+      'natural language processing': ['nlp'],
+      'database management systems': ['database integration', 'indexeddb'],
+      sql: ['database integration'],
+    };
+    const aliases = aliasMap[target] || [];
+    return PROJECTS.filter((proj) => {
+      const combined = [...proj.stack, ...(proj.languages || [])].map((t) => t.toLowerCase());
+      return combined.includes(target) || aliases.some((a) => combined.includes(a));
+    });
+  }, [activeSkillItem]);
+
+  const siblingRunes = useMemo(
+    () => activeSection.items.filter((i) => i.name !== activeSkillItem?.name).slice(0, 4),
+    [activeSection.items, activeSkillItem?.name],
+  );
 
   const turnVariants = reducedMotion
     ? {
@@ -206,6 +242,39 @@ export const SpellbookChapter: React.FC<SpellbookChapterProps> = ({
                     </div>
                     {activeSkillItem.note && (
                       <p className="spell-illuminated-focus__note">{activeSkillItem.note}</p>
+                    )}
+
+                    {matchingWorlds.length > 0 && (
+                      <div className="spell-illuminated-meta">
+                        <span className="spell-illuminated-meta__label">
+                          <Layers size={11} aria-hidden="true" /> Applied in Worlds:
+                        </span>
+                        <div className="spell-illuminated-meta__pills">
+                          {matchingWorlds.map((w) => (
+                            <span key={w.id} className="spell-world-badge">
+                              {w.roman}. {w.name}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {siblingRunes.length > 0 && (
+                      <div className="spell-illuminated-meta">
+                        <span className="spell-illuminated-meta__label">Related in Discipline:</span>
+                        <div className="spell-illuminated-meta__pills">
+                          {siblingRunes.map((rel) => (
+                            <button
+                              key={rel.name}
+                              type="button"
+                              className="spell-related-chip"
+                              onClick={() => setFocusedSkill(rel.name)}
+                            >
+                              {rel.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </motion.div>
                 )}

@@ -135,6 +135,59 @@
   color: var(--ink-sepia);
 }
 
+.spell-illuminated-meta {
+  margin-top: 0.68rem;
+  padding-top: 0.58rem;
+  border-top: 1px dashed rgba(98, 71, 48, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.spell-illuminated-meta__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.spell-illuminated-meta__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.spell-world-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  background: rgba(124, 35, 28, 0.12);
+  border: 1px solid rgba(124, 35, 28, 0.32);
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--wax-crimson);
+}
+
+.spell-related-chip {
+  padding: 0.15rem 0.48rem;
+  border-radius: 3px;
+  border: 1px solid rgba(98, 71, 48, 0.34);
+  background: rgba(245, 230, 196, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-deep);
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.spell-related-chip:hover {
+  border-color: var(--gold-burnished);
+  background: rgba(255, 250, 236, 0.95);
+}
+
 .spellbook-leaf-nav {
   margin-top: auto;
   padding-top: 0.75rem;

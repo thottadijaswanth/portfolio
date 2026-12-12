@@ -25,36 +25,42 @@ const KEY_MILESTONES = [
     title: 'Talent AP Mega Hackathon — 2nd Prize (₹1,50,000)',
     detail: 'Secured Second Prize and a ₹1,50,000 cash prize at ANITS, Visakhapatnam.',
     major: true,
+    certId: 'mega-hackathon',
   },
   {
     date: 'Jul–Oct 2026',
     title: 'NPTEL Introduction to IoT — Elite Topper (Top 2%, 94%)',
     detail: '12-week IIT Kharagpur course; consolidated score 94% among 82,864 registered candidates.',
     major: true,
+    certId: 'nptel-iot',
   },
   {
     date: 'September 2026',
     title: 'Smart India Hackathon (INNOVEX-26) — Top Performer',
     detail: 'Shortlisted in the college-level internal selection round (Team Sanctum · PS SIH26117).',
     major: true,
+    certId: 'sih-hackathon',
   },
   {
     date: 'May–July 2026',
     title: 'IBM ICE & Q2D PEARL Program — AI & ML Internship',
     detail: 'Completed UG Level 1 internship in Artificial Intelligence & Machine Learning.',
     major: false,
+    certId: 'ibm-internship',
   },
   {
     date: 'Nov 2024 – May 2025',
     title: 'HMI Engineering Services — Industrial Training',
     detail: 'Six-month training on "Secure Deduplication of Encrypted Data in Cloud".',
     major: false,
+    certId: 'hmi-training',
   },
   {
     date: '2023 – 2024',
     title: 'Diploma Academic Merit — Three First-Place Honors',
     detail: 'First place in 1st Year, 2nd Year (3rd Semester), and 3rd Year at Government Polytechnic, Anakapalli.',
     major: false,
+    certId: 'merit-3-academics',
   },
 ];
 
@@ -194,17 +200,29 @@ export const MilestonesChapter: React.FC<MilestonesChapterProps> = ({
           </div>
           <ol ref={timelineRef} className="milestones-timeline">
             <span className="milestones-timeline-rail" aria-hidden="true" />
-            {KEY_MILESTONES.map((item) => (
-              <li
-                key={item.title}
-                className={`milestones-timeline__item ${item.major ? 'is-major-honor' : ''}`}
-              >
-                <span className="milestones-timeline__marker" aria-hidden="true" />
-                <span className="milestones-timeline__date">{item.date}</span>
-                <strong className="milestones-timeline__title">{item.title}</strong>
-                <p className="milestones-timeline__detail">{item.detail}</p>
-              </li>
-            ))}
+            {KEY_MILESTONES.map((item) => {
+              const linkedCert = CERTIFICATE_RECORDS.find((c) => c.id === item.certId);
+              return (
+                <li
+                  key={item.title}
+                  className={`milestones-timeline__item ${item.major ? 'is-major-honor' : ''}`}
+                >
+                  <span className="milestones-timeline__marker" aria-hidden="true" />
+                  <span className="milestones-timeline__date">{item.date}</span>
+                  <strong className="milestones-timeline__title">{item.title}</strong>
+                  <p className="milestones-timeline__detail">{item.detail}</p>
+                  {linkedCert && (
+                    <button
+                      type="button"
+                      className="milestones-timeline__inspect"
+                      onClick={() => onInspectCertificate(linkedCert, CERTIFICATE_RECORDS)}
+                    >
+                      <Eye size={12} aria-hidden="true" /> Inspect Record
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </section>
 

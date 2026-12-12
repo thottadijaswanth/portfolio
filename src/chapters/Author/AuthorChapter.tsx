@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Award, GraduationCap, MapPin, ScrollText } from 'lucide-react';
 import authorPortrait from '../../assets/images/jaswanth-author.webp';
@@ -26,6 +26,7 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const portraitPlateRef = useRef<HTMLElement | null>(null);
   const chroniclesRef = useRef<HTMLDivElement | null>(null);
+  const [selectedEduId, setSelectedEduId] = useState<string>(EDUCATION_TIMELINE[0].id);
 
   useEffect(() => {
     if (reducedMotion || !rootRef.current) return;
@@ -173,12 +174,15 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
             />
 
             <div className="author-portrait-plate__frame">
+              <div className="author-portrait-halo" aria-hidden="true" />
               <img
                 src={authorPortrait}
                 alt="Engraved parchment portrait of Thottadi Jaswanth wearing a high-collar coat with an astrolabe halo and gothic spires"
                 className="author-portrait-plate__img"
                 width={1000}
                 height={1094}
+                fetchPriority="high"
+                decoding="async"
               />
 
               {/* Animated Ink-Drawing Astrolabe Sketch Overlay */}
@@ -245,7 +249,7 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
             “{AUTHOR_PROFILE.mindset}”
           </motion.blockquote>
 
-          <motion.p className="author-bio__intro" variants={INK_REVEAL_ITEM}>
+          <motion.p className="author-bio__intro manuscript-dropcap" variants={INK_REVEAL_ITEM}>
             {AUTHOR_PROFILE.introduction}
           </motion.p>
 
@@ -278,20 +282,31 @@ export const AuthorChapter: React.FC<AuthorChapterProps> = ({
 
           <ol className="timeline-list">
             <span className="timeline-spine-line" aria-hidden="true" />
-            {EDUCATION_TIMELINE.map((edu) => (
-              <li key={edu.id} className="timeline-item chronicle-reveal-card">
-                <span className="timeline-item__node" aria-hidden="true" />
-                <div className="timeline-item__card manuscript-hover-gold">
-                  <div className="timeline-item__meta">
-                    <span className="timeline-item__period">{edu.period}</span>
-                    <span className="timeline-item__score">{edu.score}</span>
-                  </div>
-                  <h3 className="timeline-item__title">{edu.degree}</h3>
-                  <p className="timeline-item__org">{edu.institution}</p>
-                  <p className="timeline-item__loc">{edu.location}</p>
-                </div>
-              </li>
-            ))}
+            {EDUCATION_TIMELINE.map((edu) => {
+              const isSelected = selectedEduId === edu.id;
+              return (
+                <li
+                  key={edu.id}
+                  className={`timeline-item chronicle-reveal-card ${isSelected ? 'is-selected' : ''}`}
+                >
+                  <span className="timeline-item__node" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="timeline-item__card manuscript-hover-gold"
+                    onClick={() => setSelectedEduId(edu.id)}
+                    aria-pressed={isSelected}
+                  >
+                    <div className="timeline-item__meta">
+                      <span className="timeline-item__period">{edu.period}</span>
+                      <span className="timeline-item__score">{edu.score}</span>
+                    </div>
+                    <h3 className="timeline-item__title">{edu.degree}</h3>
+                    <p className="timeline-item__org">{edu.institution}</p>
+                    <p className="timeline-item__loc">{edu.location}</p>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </section>
 

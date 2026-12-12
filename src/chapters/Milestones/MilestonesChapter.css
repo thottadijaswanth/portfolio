@@ -104,6 +104,29 @@
   color: var(--ink-sepia);
 }
 
+.milestones-timeline__inspect {
+  align-self: flex-start;
+  margin-top: 0.28rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 3px;
+  border: 1px solid rgba(98, 71, 48, 0.38);
+  background: rgba(255, 248, 230, 0.72);
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-black);
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.milestones-timeline__inspect:hover {
+  background: var(--ink-deep);
+  color: var(--parchment-highlight);
+}
+
 .coding-sanctum__note {
   margin: 0 0 0.85rem;
   font-style: italic;
@@ -283,6 +306,12 @@
 .cert-frame-card__preview:hover .cert-frame-card__hover,
 .cert-frame-card__preview:focus-visible .cert-frame-card__hover {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .cert-frame-card__hover {
+    opacity: 0.92;
+  }
 }
 
 .cert-frame-card__body {

@@ -94,13 +94,51 @@
 }
 
 .cx-file {
-  padding: 0.22rem 0.4rem;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  padding: 0.24rem 0.42rem;
   border-radius: 3px;
   margin-bottom: 0.2rem;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cx-file:hover {
+  background: rgba(200, 150, 62, 0.1);
+  color: var(--parchment-light);
 }
 
 .cx-file.is-active {
-  background: rgba(200, 150, 62, 0.18);
+  background: rgba(200, 150, 62, 0.22);
+  border-color: rgba(200, 150, 62, 0.45);
+  color: var(--gold-bright);
+}
+
+.env-inline-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.env-inline-tab {
+  padding: 0.22rem 0.58rem;
+  border-radius: 3px;
+  border: 1px solid rgba(200, 150, 62, 0.32);
+  background: rgba(245, 230, 196, 0.06);
+  color: var(--parchment-aged);
+  font-family: var(--font-heading);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.env-inline-tab.is-active {
+  border-color: var(--gold-bright);
+  background: rgba(200, 150, 62, 0.22);
   color: var(--gold-bright);
 }
 
