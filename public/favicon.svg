@@ -1,12 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="12" fill="#1c140d" />
-  <circle cx="32" cy="32" r="24" stroke="#c8963e" stroke-width="1.75" />
-  <circle cx="32" cy="32" r="19" stroke="#e4b964" stroke-width="0.75" stroke-dasharray="2 2" />
-  <path
-    d="M32 8 L35.5 28.5 L56 32 L35.5 35.5 L32 56 L28.5 35.5 L8 32 L28.5 28.5 Z"
-    fill="#e4b964"
-    stroke="#1c140d"
-    stroke-width="1"
-  />
-  <circle cx="32" cy="32" r="3.5" fill="#7c231c" stroke="#e4b964" stroke-width="1" />
+  <rect width="64" height="64" rx="12" fill="#0A0B0E"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" stroke="#D4B483" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="32" y="41" text-anchor="middle" fill="#F4F1EA" font-family="Georgia, serif" font-size="28" font-style="italic" letter-spacing="-1">TJ</text>
 </svg>

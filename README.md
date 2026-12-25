@@ -1,66 +1,96 @@
-# The Unwritten Archive
+# Thottadi Jaswanth — Developer Portfolio
 
-**Live Portfolio:** https://thottadi-jaswanth-portfolio.onrender.com/
+A modern, dark editorial personal portfolio website for **Thottadi Jaswanth** — Computer Science undergraduate, software developer, and competitive programmer based in Visakhapatnam, India.
 
-An interactive, fantasy manuscript developer portfolio built for **Thottadi Jaswanth** (*"Some stories are told. Others are built."*).
+Built with React, TypeScript, Tailwind CSS v4, Framer Motion, and GSAP, the site showcases six real-world software projects with distinct visual layouts, interactive media previews, a playable DotLink concept board, a filterable gallery of 14 verified certificates, and smooth, accessible animations.
 
-Designed in a cohesive antique parchment, sepia ink, and engraved gold visual system, **The Unwritten Archive** presents a five-chapter interactive tome guided by *The Archivist*, alongside a streamlined **Quick Professional View** for recruiters.
+## Preview
+
+![Portfolio Portrait](public/images/jaswanth-portrait.webp)
+
+| ResumeIQ | DataLens | CompileX |
+| :---: | :---: | :---: |
+| ![ResumeIQ Preview](public/projects/resumeiq/01-landing.webp) | ![DataLens Preview](public/projects/datalens/02-quality-score.webp) | ![CompileX Preview](public/projects/compilex/03-terminal.webp) |
+
+## Key Features
+
+- **Editorial Noir Design System** — Deep obsidian ground (`#07080A`), warm bone typography (`#F4F1EA`), restrained brushed brass accents (`#D4B483`), hairline borders, subtle film grain, and `Plus Jakarta Sans` + `Instrument Serif` + `JetBrains Mono` typography.
+- **Custom Cursor & Micro-interactions** — Spring-lagging custom cursor with contextual labels (`WORK`, `LIVE`, `INSPECT`, `ZOOM`, `DRAG`, `PROOF`, `COPY`) enabled strictly on fine-pointer desktop devices, plus magnetic buttons and animated navigation indicators.
+- **Scroll Choreography** — Editorial intro preloader, top scroll-progress hairline, staggered hero text reveal, subtle parallax framing, and reduced-motion support via `MotionConfig reducedMotion="user"`.
+- **Six Distinct Project Showcases** — Bespoke layouts rather than identical cards, paired with a full-screen case-study modal & keyboard-navigable screenshot lightbox:
+  - **ResumeIQ** — AI/NLP bulk resume screening & candidate ranking platform
+  - **DataLens** — No-code data cleaning, statistical profiling & ML comparison workspace
+  - **CompileX** — Multi-language browser IDE (C, C++, Java, Python) with terminal & test-case runner
+  - **Memoir** — Private cross-platform Flutter diary with Windows Hello unlock & Google Drive sync
+  - **ResumeCraft** — Split-pane structured resume builder with live A4 preview & PDF export
+  - **DotLink** — Offline-first Android logic puzzle game featuring all 4 app screenshots plus a playable 5×5 mini concept demo
+- **Filterable Certifications Archive** — All 14 authentic certificates (upright, WebP-optimized) filterable by category (`Hackathons`, `Internships`, `Certifications`, `Academic Merit`, `Other`) with a full-size lightbox viewer, credential metadata, original PDF links, and online verification links.
+- **Performance & Accessibility** — All imagery optimized to crisp WebP assets, lazy-loaded below the fold, semantic HTML, focus-visible rings, Open Graph metadata, and responsive layouts across desktop, tablet, and mobile viewports.
 
 ## Technology Stack
 
-- **Framework:** React 19 + TypeScript
-- **Build Tool:** Vite 8
-- **Animations & Spatial Depth:** GSAP + ScrollTrigger, Framer Motion, CSS 3D perspective transforms, and selective lazy-loaded Three.js / React Three Fiber
-- **Icons & Artwork:** Simple Icons, Lucide React, and custom engraved SVG filigree, seals, and portal archways
+- **Framework**: React 19, TypeScript, Vite 8
+- **Styling**: Tailwind CSS v4
+- **Animation**: Framer Motion, GSAP (`ScrollTrigger`)
+- **Icons**: Lucide React (+ minimal brand SVG icons)
+- **Asset Pipeline**: `sharp` (WebP optimization & orientation correction)
 
-## Features
+## Project Structure
 
-- **Choreographed Archive Entrance:** Threshold approach, 3D gothic doors parting, *THE UNWRITTEN STORY* rising and opening its cover, Archivist subtitle pacing with Pause/Resume, and instant **Skip Intro**.
-- **Interactive Book Navigation:** Five navigable chapters with destination-specific transitions, bookmark tabs, progress indicators, keyboard arrow navigation (`←` / `→`), and a persistent **Table of Contents**.
-- **Chapter I — The Author:** Ink-drawing portrait reveal, introduction, domains of craft, ScrollTrigger academic timeline (B.Tech, Diploma, SSC), and verified internship/training records (IBM ICE & HMI Engineering Services).
-- **Chapter II — The Spellbook:** Physical 3D double-page spellbook spread covering Programming Languages, Computer Science Foundations, AI & Machine Learning, Development Frameworks, and Developer Tools with authentic SVG icons.
-- **Chapter III — The Worlds I've Built:** Five engraved portals (**ResumeIQ**, **ResumeCraft**, **Memoir**, **CompileX**, **DataLens**) with bespoke animated interactive environments, horizontal world-to-world sliding, actual screenshots, and verified **Live Demo** links.
-- **Chapter IV — The Milestones:** Progressive illustrated timeline, LeetCode & GeeksforGeeks profile links, and a filterable gallery of 14 verified certificates with a zoomable full-screen lightbox.
-- **Chapter V — The Unwritten Chapter:** Unfolding closing folio, direct contact actions, engraved social/coding seals, and verified PDF resume download.
-- **Quick Professional View:** Streamlined single-page parchment mode for fast recruiter review.
-- **Accessibility & Performance:** WebP-optimized lazy-loaded images, `prefers-reduced-motion` support + manual motion toggle, keyboard navigation, and zero horizontal overflow across desktop, tablet, and mobile viewports.
+```text
+├── public/
+│   ├── certificates/          # 14 upright WebP certificates + original PDFs
+│   ├── images/                # Optimized portrait WebP
+│   ├── projects/              # Optimized screenshots for all 6 projects
+│   ├── favicon.svg
+│   └── Thottadi_Jaswanth_Resume.pdf
+├── src/
+│   ├── components/            # Modular section, cursor, modal, and demo components
+│   ├── data/portfolio.ts      # Structured portfolio content and metadata
+│   ├── App.tsx
+│   ├── index.css              # Design tokens and Tailwind v4 styles
+│   └── main.tsx
+├── index.html                 # SEO, Open Graph metadata & fonts
+├── render.yaml                # Render static site blueprint
+└── vite.config.ts
+```
 
-## Local Setup
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 20+ (tested on Node.js 24)
 - npm 10+
 
-### Installation & Development
+### Installation
 
 ```bash
+git clone https://github.com/thottadijaswanth/portfolio.git
+cd portfolio
 npm install
-npm run dev
 ```
 
-Open `http://localhost:5173/` in your browser.
-
-### Production Build & Preview
+### Development Commands
 
 ```bash
-npm run typecheck
+# Start local development server
+npm run dev
+
+# Type-check and build for production
 npm run build
+
+# Preview the production build locally
 npm run preview
 ```
 
-The production bundle is emitted to `dist/`.
+## Deployment Note
 
-## Deployment
+Automated deployment in `.github/workflows/deploy.yml` is intentionally set to manual trigger (`workflow_dispatch`) so pushes to `main` do not deploy automatically without explicit approval. A `render.yaml` blueprint is also included for static hosting on Render.
 
-### Render (Static Site)
+## Contact
 
-- **Live URL:** https://thottadi-jaswanth-portfolio.onrender.com/
-- **Blueprint:** [`render.yaml`](render.yaml)
-- **Build Command:** `npm install && npm run build`
-- **Publish Directory:** `dist`
-- **SPA Routing:** Rewrite rule `/* -> /index.html`
-
-### GitHub Pages
-
-A workflow is also included in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) using `VITE_BASE_PATH=./`.
+- **Email**: jaswanththottadi@gmail.com
+- **GitHub**: [github.com/thottadijaswanth](https://github.com/thottadijaswanth)
+- **LinkedIn**: [linkedin.com/in/jaswanth-thottadi](https://www.linkedin.com/in/jaswanth-thottadi/)
+- **LeetCode**: [leetcode.com/u/vdOziJsqrH](https://leetcode.com/u/vdOziJsqrH/)
+- **GeeksforGeeks**: [geeksforgeeks.org/profile/sleepyshirrr7](https://www.geeksforgeeks.org/profile/sleepyshirrr7)
